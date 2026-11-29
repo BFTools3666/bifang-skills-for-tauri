@@ -1,6 +1,6 @@
 # Tauri 桌面 GUI 基线
 
-仅在明确的下游请求通过 GUI 范围闸门后阅读本参考。同时阅读 GUI 所属的 [React 前端基线](react-frontend-baseline.md)。
+仅在明确的下游请求通过 GUI 范围闸门后阅读本参考。同时阅读 GUI 所属的 [React 前端基线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/react-frontend-baseline.md)。
 
 ## 固定默认值
 
@@ -20,7 +20,7 @@
 - 三项固定基线必须保留各自 Skill 命名的非空回归；dialog 固定回归为 `dialog_dependencies_are_fixed`、`dialog_plugin_is_registered_once_in_fixed_order`、`dialog_default_permission_covers_all_dialog_types` 与 `dialog_baseline_does_not_grant_filesystem_access`。单实例固定命名回归为 `single_instance_plugin_is_registered_first` 与 `second_launch_restores_existing_main_window`。托盘固定命名回归为 `tray_show_restores_and_focuses_main_window`、`close_request_hides_without_exit`、`tray_quit_exits_application`、`tray_labels_resolve_for_supported_locales`、`tray_labels_fall_back_to_english` 与 `language_change_updates_tray_menu_labels`；深链接保留自身四个回归，全局快捷键按 contract 模式运行其公共与条件回归。只要求 profile/contract 启用的条件能力对应回归；固定基线回归不得按 profile 裁掉。
 - GUI 的 Logo 候选、母版与平台图标由 Harness 的 `ui.identity` 统一提供。Tauri 复核所选母版、`/app-identity/logo.png` 与平台图标的共同来源。启用托盘时同时核对可见、可追溯且被配置引用的 `icons/32x32.png`；正式基线使用已选素材。
 - GUI 图标固定使用 `@tabler/icons-react` 的命名组件。存在适用图标时不得引入其他图标库、手写 SVG、字符或 emoji；图表相关操作、状态和空态优先使用 Tabler 图标，实际图表绘制库仍按产品需求选择。所选侧栏模式中的 Logo 与每一个当前渲染图标必须沿同一中心线且无裁切。
-- 初始化固定建立 `/settings`，`/about` 与 `/sponsor` 分别只在相应选择启用时建立。用户可见布局先按 `ui.foundation` 与 [Tauri 框架标准](tauri-gui.md) 匹配；固定侧栏只消费 [Tauri 侧栏标准](tauri-sidebar.md)。侧栏展示值统一消费 `appDesignTokens.ts` 的 `APP_LAYOUT_TOKENS.sidebar`；compact 保持全宽居中竖排且不折叠，detailed 保持展开横排、收起图标与 Tooltip。功能项从顶部向下增长，底部按已选赞助、固定设置、已选关于的视觉顺序生成。设置页始终提供应用/带一个小写 `v` 的版本、中英文和浅色/深色/跟随系统；仅在 `system_notification`/`autostart` 启用时增加对应默认关闭的异步 Switch，set 成功用返回的最终权威布尔值同步，失败通过 get 重读实际状态而不是恢复组件旧值。全局快捷键空 contract 不显示占位；固定 binding 显示只读 chord/动作/真实状态，可编辑 binding 才按批准页面提供录制/取消/清空。所选关于页包含本地更新日志、作者、联系方式和三段免责声明；所选赞助页使用固定品牌档位、权益、双支付码和完整 sponsor 本地媒体。未选条件能力不得存在依赖、feature、插件/生命周期、配置、命令、ACL、Switch/状态、翻译键、路由、入口、运行时资源或专属测试；尤其未选页面不得存在路由、入口或运行时资源。
+- 初始化固定建立 `/settings`，`/about` 与 `/sponsor` 分别只在相应选择启用时建立。用户可见布局先按 `ui.foundation` 与 [Tauri 框架标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/tauri-gui.md) 匹配；固定侧栏只消费 [Tauri 侧栏标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/tauri-sidebar.md)。侧栏展示值统一消费 `appDesignTokens.ts` 的 `APP_LAYOUT_TOKENS.sidebar`；compact 保持全宽居中竖排且不折叠，detailed 保持展开横排、收起图标与 Tooltip。功能项从顶部向下增长，底部按已选赞助、固定设置、已选关于的视觉顺序生成。设置页始终提供应用/带一个小写 `v` 的版本、中英文和浅色/深色/跟随系统；仅在 `system_notification`/`autostart` 启用时增加对应默认关闭的异步 Switch，set 成功用返回的最终权威布尔值同步，失败通过 get 重读实际状态而不是恢复组件旧值。全局快捷键空 contract 不显示占位；固定 binding 显示只读 chord/动作/真实状态，可编辑 binding 才按批准页面提供录制/取消/清空。所选关于页包含本地更新日志、作者、联系方式和三段免责声明；所选赞助页使用固定品牌档位、权益、双支付码和完整 sponsor 本地媒体。未选条件能力不得存在依赖、feature、插件/生命周期、配置、命令、ACL、Switch/状态、翻译键、路由、入口、运行时资源或专属测试；尤其未选页面不得存在路由、入口或运行时资源。
 - 所有 GUI 初始化都复制 `src-tauri/tauri.release.conf.json` 发布专用合并配置，但中性调试构建不使用它。正式候选构建必须显式传 `--config src-tauri/tauri.release.conf.json`，把根 `release-notes.json` 唯一映射为 `BaseDirectory::Resource` 下的 `release-notes.json`；这样不会为了初始化提前创建发布事实。`about_page = enabled` 时注册异步 `load_release_notes` 窄命令，使用 `tokio::fs` 读取且由 Rust/React 双边验证 schema、1 MiB、近 10 版/每类 10 条、最新在前和单个小写 `v`，About 页展示 loading/error/retry；不得授予通用文件系统权限。`about_page = disabled` 时命令、React 加载器、弹窗和文案缺席，正式候选仍携带该发布事实供 manifest 与制品核验。
 - `tauri.conf.json` 的主应用窗口把 1440×900 逻辑像素、最小 960×640、居中与 `preventOverflow: true` 作为首次启动和持久状态缺失/损坏/离屏的回退；合法状态才恢复尺寸、位置与最大化，并必须夹取到当前可见工作区。不恢复隐藏、最小化、全屏或装饰，避免与托盘关闭隐藏、自启默认可见、单实例/深链接恢复及需求声明的快捷键宿主动作冲突。回退尺寸容纳详细展开侧栏，选择赞助页时还应让三张档位卡同屏横向呈现，较小窗口由响应式布局降列。该窗口与 `bundle.macOS.dmg.windowSize` 的 660×400 安装卷窗口互不替代。
 - Mantine provider 使用 `defaultColorScheme="auto"`、显式 local-storage color-scheme manager 和唯一 CSS variables resolver；亮色/暗色分别提供页面背景、surface、主/次文字、边框与强调色，设置页允许 `light`/`dark`/`auto` 并持久化。选择赞助页时通过 `useComputedColorScheme` 使用运行时有效主题的明确背景叠层、surface 和对比色，不把初始化宿主主题冻结到产物。
@@ -31,7 +31,7 @@
 - 调用时为 Tauri/前端直接依赖声明彼此兼容的最低稳定范围，Rust 复用满足兼容下限的已安装 stable 正常解析并运行相关测试，前端继续按最低 Node.js/pnpm 与目标平台 WebView 规则验证，正常解析可生成 Git 忽略的本地锁文件；不得用精确依赖版本或“最新”代替兼容下界。
 - 使用项目声明的 pnpm、Node.js 与锁文件。工具链实际报错时从原失败命令定位并恢复适用环境。
 - 固定前端同时适用于中性 `Draft` 脚手架和已批准产品。不得根据页面数量把它替换为普通 HTML/ES 模块或其他框架。
-- Mantine 主题、布局、状态、响应式与无障碍细节统一遵守 [Mantine UI 设计规范](mantine-ui-guidelines.md)。
+- Mantine 主题、布局、状态、响应式与无障碍细节统一遵守 [Mantine UI 设计规范](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/mantine-ui-guidelines.md)。
 
 ## 必需设计输入
 

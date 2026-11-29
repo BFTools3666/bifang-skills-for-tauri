@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { workspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
+import { sharedWorkspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
 import { profileFromPlan } from './tauri_profile_from_plan.mjs';
 
 const source = relative => fs.readFileSync(new URL('../assets/workspace/' + relative, import.meta.url), 'utf8');
@@ -59,7 +59,7 @@ function memberManifest(projectId, plugins) {
   ].join('\n');
 }
 
-export function initialize({ root, identity, options, plan, scaffoldIcon }) {
+export async function initialize({ root, identity, options, plan, scaffoldIcon, skillResource }) {
   for (const key of Object.keys(options)) if (key !== 'sidebarMode') throw new Error('未知 Tauri 初始化参数：' + key);
   if (identity.targetPlatforms.some(platform => !['macos', 'windows', 'linux'].includes(platform))) {
     throw new Error('Tauri 初始化支持 macOS、Windows、Linux 目标');
@@ -71,7 +71,7 @@ export function initialize({ root, identity, options, plan, scaffoldIcon }) {
     !['single_instance', 'deep_link', 'sidebar_mode'].includes(field) && value === 'enabled');
   if (unsupported.length) throw new Error('需在创建前为这些选项补齐自动接线：' + unsupported.map(([field]) => field).join('、'));
   const { projectId, nameZh, nameEn } = identity;
-  const { facts, core } = workspace(root);
+  const { facts, core } = (await sharedWorkspace(skillResource)).workspace(root);
   if (facts['project-id'] !== projectId || facts.interfaces.length) throw new Error('需要同名的 core-only 工作区');
   const gui = projectId + '_gui';
   const member = gui + '/src-tauri';
@@ -140,8 +140,8 @@ export function initialize({ root, identity, options, plan, scaffoldIcon }) {
   return { member: gui, optional: { singleInstance: single, deepLink: deep } };
 }
 
-export function check({ root, plan }) {
-  const { facts, members, core } = workspace(root);
+export async function check({ root, plan, skillResource }) {
+  const { facts, members, core } = (await sharedWorkspace(skillResource)).workspace(root);
   const member = members.find(pkg => pkg.name === facts['project-id'] + '_gui');
   if (!facts.interfaces.includes('gui') || ![undefined, 'tauri'].includes(facts['gui-framework']) || !member) {
     throw new Error('项目没有与所选能力对应的 Tauri workspace');

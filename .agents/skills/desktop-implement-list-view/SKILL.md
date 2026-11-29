@@ -9,7 +9,7 @@ description: 为使用 React 和 Mantine 的 Tauri 桌面应用创建、修改�
 
 - 创建、修改、重构或审查 Tauri WebView 内的 React、TypeScript、Mantine 列表页、表格、后台列表或搜索结果页时使用。
 - 即使用户未写“表格”，只要页面实质用于检索、浏览或管理重复记录，也必须使用。
-- 结合 `ui.foundation` 的数据网格规范、[Tauri 框架标准](../desktop-add-gui-adapter/references/tauri-gui.md) 与 [桌面列表设计标准](references/list-design.md)。
+- 结合 `ui.foundation` 的数据网格规范、[Tauri 框架标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/tauri-gui.md) 与 [桌面列表设计标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/list-design.md)。
 
 ## 开始前必须确定
 
@@ -55,7 +55,7 @@ description: 为使用 React 和 Mantine 的 Tauri 桌面应用创建、修改�
 
 ## 实施步骤
 
-1. 完整读取 [offset-list-pattern.md](references/offset-list-pattern.md)、[mantine-api.md](references/mantine-api.md)、[checklist.md](references/checklist.md) 与通用 GUI 标准，只检查本次命中的项目事实。
+1. 完整读取 [offset-list-pattern.md](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/offset-list-pattern.md)、[mantine-api.md](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/mantine-api.md)、[checklist.md](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/checklist.md) 与通用 GUI 标准，只检查本次命中的项目事实。
 2. 确认下游实际使用 React 19.2+、`@mantine/core >=9.8.2 <10`、`@tanstack/react-query >=5.108.4 <6`；若低于下界，先升级或实现并测试等价 fallback，不能直接复制不兼容 API。
 3. 先确认应用根 Provider 使用共用 `appDesignTokens.ts` 提供表格语义 CSS Token；再复制并共同适配 `assets/` 中 `ListPage.template.tsx`、`listPageState.ts`、`listPageTypes.ts`、`ListColumnSettings.tsx`、`ListDataTable.tsx`、`ListTextCell.tsx`、`listSelectionState.ts`、CSS module 及声明；契约测试作为下游测试起点，不当成产品测试替代品。
 4. 先接类型化路由 adapter 和数据拥有方的稳定排序，再接 Query、四态、Table 和 Pagination，最后实现已选的行选择与列偏好。
@@ -63,4 +63,4 @@ description: 为使用 React 和 Mantine 的 Tauri 桌面应用创建、修改�
 
 ## 交付判定
 
-按 [checklist.md](references/checklist.md) 逐项记录 `Required`、`Conditional` 或带理由的 `N/A`。任何 Required 或已触发 Conditional 项失败，都不能声称列表页通过；纯审查只报告证据，不修改实现。
+按 [checklist.md](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/checklist.md) 逐项记录 `Required`、`Conditional` 或带理由的 `N/A`。任何 Required 或已触发 Conditional 项失败，都不能声称列表页通过；纯审查只报告证据，不修改实现。

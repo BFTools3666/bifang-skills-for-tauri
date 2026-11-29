@@ -1,6 +1,6 @@
 # Tauri GUI React 前端基线
 
-先读 [共用 React 工程基线](../../../../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/SKILL.md)。本页给出 Tauri WebView 的固定技术栈、版本兼容、桌面状态与原生命令接线。
+先读 [共用 React 工程基线](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md)。本页给出 Tauri WebView 的固定技术栈、版本兼容、桌面状态与原生命令接线。
 
 ## 固定技术栈
 
@@ -58,7 +58,7 @@
 
 新增或提高直接下界时，在临时副本的 `pnpm-workspace.yaml` 中设置 `resolutionMode: lowest-direct`，于声明的最低 Node.js/pnpm 环境运行受影响的类型检查、非空单元测试与生产构建。最低版本解析只用于证明下界；正常安装可选择范围内较新的稳定版本。缺省锁策略下本地锁文件不进入 Git；已有下游显式选择 `tracked` 时跟踪 GUI 根锁文件。
 
-2026-11-29 兼容筛选保留 TypeScript `>=6.0.3 <6.1.0`、Vitest 4.1.12、`@testing-library/jest-dom 7.0.1` 与 jsdom 29.1.1：`^6.0.3` 会允许 6.1+，因此不能表达当前 `typescript-eslint@8.74.0` 的 `<6.1.0` peer；初始化构建前直接检查实际 package 声明的完整范围，不能只验证锁中碰巧安装的 6.0.3。TypeScript 7.0.2 同样不满足该 peer，Vitest 5.1.2 排除 Node.js 25，`@testing-library/jest-dom 8.0.0` 要求 `vitest >=5 <6`，jsdom 31.0.1 排除 Node.js 24.0–24.14 和 25。`@types/node` 使用最新 24.x（24.19.4）约束最低运行时可调用的 API；不能据 26.x 类型可安装就假设 Node.js 24 支持对应新 API。`i18next 27.2.10` 与 `react-i18next 18.0.3` 需成套升级并均满足 `Node >=22` 与 React 19。Jotai 3.0.2 的公共 atom/store/Provider 用法已按当前模板核对；不使用 v3 删除的 atomFamily、loadable、setSelf。完整候选元数据与来源见 [registry-candidates.json](frontend-registry-candidates.json)。
+2026-11-29 兼容筛选保留 TypeScript `>=6.0.3 <6.1.0`、Vitest 4.1.12、`@testing-library/jest-dom 7.0.1` 与 jsdom 29.1.1：`^6.0.3` 会允许 6.1+，因此不能表达当前 `typescript-eslint@8.74.0` 的 `<6.1.0` peer；初始化构建前直接检查实际 package 声明的完整范围，不能只验证锁中碰巧安装的 6.0.3。TypeScript 7.0.2 同样不满足该 peer，Vitest 5.1.2 排除 Node.js 25，`@testing-library/jest-dom 8.0.0` 要求 `vitest >=5 <6`，jsdom 31.0.1 排除 Node.js 24.0–24.14 和 25。`@types/node` 使用最新 24.x（24.19.4）约束最低运行时可调用的 API；不能据 26.x 类型可安装就假设 Node.js 24 支持对应新 API。`i18next 27.2.10` 与 `react-i18next 18.0.3` 需成套升级并均满足 `Node >=22` 与 React 19。Jotai 3.0.2 的公共 atom/store/Provider 用法已按当前模板核对；不使用 v3 删除的 atomFamily、loadable、setSelf。完整候选元数据与来源见 [registry-candidates.json](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/frontend-registry-candidates.json)。
 
 ## 状态所有权
 
@@ -74,7 +74,7 @@
 
 ## UI 与架构
 
-- 使用 [Tauri 框架标准](tauri-gui.md) 及 [Mantine UI 实施入口](mantine-ui-guidelines.md) 核对桌面布局、主题和宿主交互。
+- 使用 [Tauri 框架标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/tauri-gui.md) 及 [Mantine UI 实施入口](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/mantine-ui-guidelines.md) 核对桌面布局、主题和宿主交互。
 - 保持路由定义和加载器轻量。当预取能防止瀑布请求时，将 TanStack Router 加载器与 TanStack Query 集成，但只保留一个 QueryClient/缓存。
 - 只有本地组件状态不足且状态确需跨组件或跨路由保留时才使用 Jotai；atom 应保持小而且按用途命名。普通页面的 URL/search 只用于明确批准的可分享导航事实，不得作为进程页面会话的隐式持久层；`tauri.list-view` 是明确批准的列表查询状态例外。
 - 前端代码使用窄而有类型的 Tauri 命令。它不包含业务规则、迁移、平台无关验证或第二套持久存储。
@@ -93,8 +93,8 @@
 
 - `tsconfig` 的标准库包含 ES2025 与 DOM（Mantine 类型使用标准 `ReadonlySetLike`），测试类型使用 `@testing-library/jest-dom/vitest`；`tsconfig` 至少启用 `strict`、`noUncheckedIndexedAccess`、`noFallthroughCasesInSwitch` 和 `isolatedModules`；不得用大范围排除、`skip` 脚本或独立宽松配置绕过产品源码。
 - ESLint 至少拒绝显式 `any`、非空断言和产品源码直接 `console.*`。确需桥接第三方无类型边界时先收窄为 `unknown` 并在单一边界验证；测试或统一日志 sink 的局部例外必须写成精确文件规则。
-- 前端清单提供稳定的 `dev`、`build`、`test`、`typecheck`、`lint` 和 `format:check` 脚本；`lint` 必须同时运行 ESLint 与 [TypeScript AST 中文注释检查器](check-typescript-chinese-comments.cjs)，项目 validator 也独立调用同一检查器，避免只改脚本即可绕过。
-- TypeScript Compiler AST 中文注释检查器及其 [专项测试](check-typescript-chinese-comments.test.ts) 是 GUI 下游保留的治理资产。复制到项目自有工具目录后只修改导入路径和扫描根，不扩张到局部变量/普通匿名回调，也不得增加自动批量注释功能。
+- 前端清单提供稳定的 `dev`、`build`、`test`、`typecheck`、`lint` 和 `format:check` 脚本；`lint` 必须同时运行 ESLint 与 [TypeScript AST 中文注释检查器](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/check-typescript-chinese-comments.cjs)，项目 validator 也独立调用同一检查器，避免只改脚本即可绕过。
+- TypeScript Compiler AST 中文注释检查器及其 [专项测试](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/check-typescript-chinese-comments.test.ts) 是 GUI 下游保留的治理资产。复制到项目自有工具目录后只修改导入路径和扫描根，不扩张到局部变量/普通匿名回调，也不得增加自动批量注释功能。
 - 门禁跟踪直接及后置命名/默认导出的箭头函数组件与 hook；`test`/`it` 只在 `.test.*`、`.spec.*`、`test/`、`tests/`、`__tests__/` 或显式从 `vitest` 导入的上下文中视为测试场景，避免业务同名调用误报。
 - Testing Library 的 MantineProvider wrapper 使用官方 `env="test"`，避免 jsdom 无布局尺寸触发 Tooltip 的生产 detach 隐藏逻辑；通过角色、可访问名称和用户交互验证可观察行为；不得用 DOM class、实现细节或大快照代替语义断言。测试运行环境使用 jsdom，并在需要 Mantine provider、Router、QueryClient 或 i18n 时装配真实最小 provider。初始化回归必须覆盖两种侧栏模式及详细模式持久化、功能区、按选择生成的底部顺序、默认设置页无隐私/统计控件和翻译键、设置固定路由及关于/赞助路由的存在与缺席。选择 Sponsor 或 About 时再覆盖对应主题、媒体与内容约束；未选时锁定没有入口、路由和运行时资源。行内交互还要分别点击语义控件与父级周围区域，证明父级不会代理按钮、链接、`Switch` 或 `Checkbox`。普通页面会话回归用同一根 store 证明跨 route remount 保留、新 store 恢复默认，并覆盖成功空页回第 1 页；列表页回归完整执行 `tauri.list-view` checklist。视频模板测试必须覆盖 controls、无 autoplay、字幕与文字稿。
 
@@ -123,4 +123,4 @@
 
 替换任何固定技术栈库都必须形成硬规则例外 ADR，其中包含未满足的约束、风险、范围、替代证据和恢复/迁移标准。
 
-更新已登记依赖时同时读取 [前端兼容边界](frontend-compatibility.md)。
+更新已登记依赖时同时读取 [前端兼容边界](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/frontend-compatibility.md)。

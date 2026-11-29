@@ -5,7 +5,7 @@ description: 为已选择 GUI 全局快捷键能力的下游按明确需求建�
 
 # 增加 GUI 全局快捷键
 
-只在 `docs/GUI_APP_PROFILE.md` 的 `global_shortcut = enabled`，或初始化后产品范围明确批准全局快捷键时使用。完整读取并执行 [绑定契约](references/binding-contract.md)。
+只在 `docs/GUI_APP_PROFILE.md` 的 `global_shortcut = enabled`，或初始化后产品范围明确批准全局快捷键时使用。完整读取并执行 [绑定契约](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-global-shortcut/references/binding-contract.md)。
 
 ## 工作流程
 

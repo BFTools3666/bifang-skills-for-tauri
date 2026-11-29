@@ -1,6 +1,6 @@
 # Tauri GUI 侧栏实现合同
 
-本合同叠加于 `ui.foundation` 与 [Tauri GUI 实现](tauri-gui.md)，只定义壳层模式、导航语义和状态同步。侧栏属于 GUI adapter；旧的独立像素表与密度硬锁已移除。
+本合同叠加于 `ui.foundation` 与 [Tauri GUI 实现](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/tauri-gui.md)，只定义壳层模式、导航语义和状态同步。侧栏属于 GUI adapter；旧的独立像素表与密度硬锁已移除。
 
 ## 视觉唯一来源
 

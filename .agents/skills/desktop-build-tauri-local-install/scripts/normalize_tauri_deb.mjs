@@ -7,9 +7,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { resolveCargoDeviceTarget } from "../../../../../bifang-skills-for-rust/.agents/skills/bifang-rust-core/scripts/cargo_device_config.mjs";
-import { assertDependencyLocks } from "../../../../../bifang-skills-for-rust/.agents/skills/bifang-rust-dependency-review/scripts/project_lock_policy.mjs";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { ordinaryDirectory, publishDebCollection, sha256File, withDebWorkspace } from "./tauri_deb_artifacts.mjs";
 import { runOwnedCommand } from "./tauri_deb_process.mjs";
 
@@ -96,7 +94,7 @@ function workspaceVersion(projectRoot) {
 /** 解析 `--name value` 形式参数；`--require-depends` 可重复，其余参数只允许出现一次。 */
 export function parseArguments(argv) {
   const args = { requireDepends: [] };
-  const single = new Set(["--project-root", "--cargo-manifest", "--package-name", "--input"]);
+  const single = new Set(["--project-root", "--cargo-manifest", "--package-name", "--input", "--rust-skills"]);
   for (let index = 0; index < argv.length; index += 2) {
     const [key, value] = [argv[index], argv[index + 1]];
     if (value === undefined || value.startsWith("--")) throw new Error(`missing value for ${key}`);
@@ -113,11 +111,12 @@ export function parseArguments(argv) {
     packageName: args["--package-name"],
     input: path.resolve(args["--input"]),
     requireDepends: args.requireDepends,
+    ...(args["--rust-skills"] ? { rustSkills: path.resolve(args["--rust-skills"]) } : {}),
   };
 }
 
 /** 与实际 Tauri 构建使用同一 Cargo 清单目录与锁策略，沿用进程的用户级 Cargo 配置。 */
-async function resolveDebBuild(projectRoot, cargoManifest, input, signal, run, resolveTarget) {
+async function resolveDebBuild(projectRoot, cargoManifest, input, signal, { run, resolveTarget, assertDependencyLocks }) {
   const manifest = path.resolve(projectRoot, cargoManifest);
   if (!manifest.startsWith(`${projectRoot}${path.sep}`) || path.basename(manifest) !== "Cargo.toml"
       || fs.realpathSync(manifest) !== manifest || !fs.lstatSync(manifest).isFile()) {
@@ -136,8 +135,9 @@ async function resolveDebBuild(projectRoot, cargoManifest, input, signal, run, r
  * 在私有暂存目录解包、改写 `Package:`、重新打包并二次解包核对；全部核对通过后才原子放入
  * 全局 Cargo 目标目录下的 `local-install-linux/artifacts/`，同时写出 `.sha256` 与 `.inspection.json` 侧车。
  */
-export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.toml", packageName, input, requireDepends = [], signal = null }, {
-  run = runOwnedCommand, resolveTarget = resolveCargoDeviceTarget,
+export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.toml", packageName, input,
+  requireDepends = [], signal = null, rustSkills }, {
+  run = runOwnedCommand, resolveTarget,
 } = {}) {
   if (process.platform !== "linux") throw new Error("Linux native host required");
   if (!isDebianPackageName(packageName)) throw new Error("package name must follow Debian package name syntax");
@@ -145,7 +145,18 @@ export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.to
   if (!architecture) throw new Error("unsupported native architecture");
   projectRoot = ordinaryDirectory(projectRoot);
   const version = workspaceVersion(projectRoot);
-  const { source, outputRoot } = await resolveDebBuild(projectRoot, cargoManifest, input, signal, run, resolveTarget);
+  const skillRoot = rustSkills ?? path.join(projectRoot, ".harness/bifang/skills");
+  const targetFile = path.join(skillRoot, "bifang-rust-core/scripts/cargo_device_config.mjs");
+  const lockFile = path.join(skillRoot, "bifang-rust-dependency-review/scripts/project_lock_policy.mjs");
+  if (![targetFile, lockFile].every(file => fs.lstatSync(file, { throwIfNoEntry: false })?.isFile())) {
+    throw new Error("Rust Skills missing. Use the project Harness layer or pass --rust-skills <Rust pack .agents/skills>");
+  }
+  const [{ resolveCargoDeviceTarget }, { assertDependencyLocks }] = await Promise.all([
+    import(pathToFileURL(targetFile).href), import(pathToFileURL(lockFile).href),
+  ]);
+  const { source, outputRoot } = await resolveDebBuild(projectRoot, cargoManifest, input, signal, {
+    run, resolveTarget: resolveTarget ?? resolveCargoDeviceTarget, assertDependencyLocks,
+  });
   const sourceDigest = sha256File(source);
   return withDebWorkspace(outputRoot, async staging => {
     const unpacked = path.join(staging, "original");

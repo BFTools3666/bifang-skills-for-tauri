@@ -2,7 +2,7 @@
 
 `standard_id = tauri-gui-common-v1`
 
-本标准在界面为 Tauri 2 + React + Mantine 时命中。它约束 GUI adapter 的展示和纯交互层，不建立业务规则、持久业务状态或 core 依赖反向引用。固定左侧栏还必须叠加 [Tauri GUI 左侧栏标准](tauri-sidebar.md)。
+本标准在界面为 Tauri 2 + React + Mantine 时命中。它约束 GUI adapter 的展示和纯交互层，不建立业务规则、持久业务状态或 core 依赖反向引用。固定左侧栏还必须叠加 [Tauri GUI 左侧栏标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/tauri-sidebar.md)。
 
 先完整读取 `ui.foundation` 的 UI 统一设计基座。基座的 Token/组件分层在本框架通过唯一 Mantine theme、组件默认值和 CSS Modules 实现；本标准仅补充相容的框架机制与状态合同，展示值统一来自应用主题 Token，不为每个 Mantine 控件强制增加包装层。
 

@@ -7,7 +7,7 @@ description: 维护当前 Tauri 项目的 Builder、前端、共享核心接线�
 
 读取当前项目的 Cargo workspace、实际 Tauri 应用及桌面 profile。原生插件在唯一 Builder 注册，IPC 走同一 invoke_handler，业务继续由共享核心负责。已启用的宿主能力在项目能力地图有对应入口。
 
-界面遵循 [共用 React 标准](../../../../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/SKILL.md) 和 [Tauri 前端接线](react-frontend-baseline.md)。Rust 工作区遵循 [共用 Rust 标准](../../../../../bifang-skills-for-rust/.agents/skills/bifang-rust-core/SKILL.md)。
+界面遵循 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md) 和 [Tauri 前端接线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/react-frontend-baseline.md)。Rust 工作区遵循 [共用 Rust 标准](https://github.com/BFTools3666/bifang-skills-for-rust/blob/main/.agents/skills/bifang-rust-core/SKILL.md)。
 
 固定基础包括系统语言、窗口尺寸和位置恢复、系统对话框及已选的桌面界面。按项目实际的前端脚本验证首页与设置；按所选能力检查启用和关闭时的依赖、配置和运行行为。需要验证实际应用时使用当前宿主新构建的程序。
 

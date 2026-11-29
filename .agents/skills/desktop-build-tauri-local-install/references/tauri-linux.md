@@ -36,14 +36,14 @@ Tauri 2 把与主 `tauri.conf.json` 同目录的 `tauri.linux.conf.json` 合并�
 bundler 用 `productName` 派生 deb 的 `Package:` 字段。中文等非 ASCII 产品名会生成 `dpkg` 拒绝解析的值，导致无法安装。处理方式：
 
 1. 保留 `productName` 作为窗口和桌面项的显示名，不为了打包把它改成 ASCII。
-2. 构建完成后运行 `scripts/normalize_tauri_deb.mjs`，传入 Tauri 本次报告的 deb 精确路径、实际 Tauri Cargo 清单和产品已批准的稳定 ASCII 安装标识。它只替换 `Package:` 一行，二次解包后逐项核对 payload 的路径、类型、权限、链接目标与摘要，以及其他控制文件全部不变。deb、`.sha256` 和 `.inspection.json` 在同文件系统私有 stage 中完整核对后，以一次目录 rename 提交到本次独占唯一容器的 `artifacts/`；旧集合不覆盖。JSON 的 `artifactDirectory` 和 `output` 给出实际集合及 deb 路径，不猜固定扁平文件名。原始 Tauri 包保留在 Cargo 全局 `target_directory` 下的 `<host>/release/bundle/deb/`，摘要在解包前绑定并在提交前复核；证明范围和失败恢复见下文。
+2. 构建完成后运行 `scripts/normalize_tauri_deb.mjs`，传入 Tauri 本次报告的 deb 精确路径、实际 Tauri Cargo 清单和产品已批准的稳定 ASCII 安装标识。Cargo 工具来自项目受管 Skill。独立项目可从 Harness 的 `load --select rust.dependency-review` 取得共用 Rust 包检出路径，通过 `--rust-skills` 指向其 `.agents/skills`。工具替换 `Package:` 一行，二次解包后逐项核对 payload 的路径、类型、权限、链接目标与摘要，以及其他控制文件全部不变。deb、`.sha256` 和 `.inspection.json` 在同文件系统私有 stage 中完整核对后，以一次目录 rename 提交到本次独占唯一容器的 `artifacts/`；旧集合不覆盖。JSON 的 `artifactDirectory` 和 `output` 给出实际集合及 deb 路径。原始 Tauri 包保留在 Cargo 全局 `target_directory` 下的 `<host>/release/bundle/deb/`，摘要在解包前绑定并在提交前复核。证明范围和失败恢复见下文。
 3. 用 `--require-depends` 把本产品必需的运行库写成门禁，例如 `libwebkit2gtk-4.1-0`、`libgtk-3-0`，启用托盘时再加实际使用的 AppIndicator 库。必需库只接受独立直接依赖；`A | B` 允许仅安装其中之一，不能证明 B 必定存在。这里只核对名称声明，不证明可安装性、版本满足或动态链接成功。依据：[Debian Policy 7.1](https://www.debian.org/doc/debian-policy/ch-relationships.html#syntax-of-relationship-fields)（核对：2026-10-20）。
 
 AppImage 不受 Debian 包名约束，直接使用 Tauri 输出。
 
 ## 运行时与测试
 
-用户/XDG 目录、卷枚举与排除、条件 `TMPDIR`、取消、托盘恢复、自启、WebView origin 和应用 command ACL 的唯一知识入口是 [Linux 运行时与测试边界](../../desktop-add-gui-adapter/references/linux-runtime.md)。不要用打包或纯函数测试替代真实桌面证据。
+用户/XDG 目录、卷枚举与排除、条件 `TMPDIR`、取消、托盘恢复、自启、WebView origin 和应用 command ACL 的唯一知识入口是 [Linux 运行时与测试边界](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/linux-runtime.md)。不要用打包或纯函数测试替代真实桌面证据。
 
 ## helper 的适用边界
 
@@ -75,4 +75,4 @@ node <本-Skill-目录>/scripts/normalize_tauri_deb.mjs \
 
 ## 维护与验证入口
 
-修改 helper 时运行 `node --test .agents/skills/desktop-build-tauri-local-install/scripts/normalize_tauri_deb.test.mjs .agents/skills/desktop-build-tauri-local-install/scripts/tauri_deb_artifacts.test.mjs .agents/skills/desktop-build-tauri-local-install/scripts/tauri_deb_process.test.mjs`。纯规则及真实临时文件集合覆盖证据一致、侧车/rename/清理失败和流式摘要；POSIX 宿主用真实 Node 进程验证超时、溢出、取消、leader 先退出及无关进程保护，权限未知通过精确故障注入证明失败关闭。完整 `dpkg-deb` 生成、解包、规范化与 CLI 回归只在 Linux 原生且工具实际可用时执行，其它宿主准确跳过；这些结果均不代替真实桌面或产品安装验收。
+修改 helper 时运行 `node --test .agents/skills/desktop-build-tauri-local-install/scripts/normalize_tauri_deb.test.mjs .agents/skills/desktop-build-tauri-local-install/scripts/tauri_deb_artifacts.test.mjs .agents/skills/desktop-build-tauri-local-install/scripts/tauri_deb_process.test.mjs`。纯规则及真实临时文件集合覆盖证据一致、侧车、rename、清理失败和流式摘要。POSIX 宿主用真实 Node 进程验证超时、溢出、取消、leader 先退出及无关进程保护，权限未知通过故障注入覆盖。Linux 上使用 `BIFANG_TEST_RUST_SKILLS` 指向共用 Rust 包的 `.agents/skills`，运行真实 `dpkg-deb` 生成、解包、规范化与 CLI 回归。桌面安装验收仍以产品实测为准。

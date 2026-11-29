@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { workspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
+import { sharedWorkspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
 
 const host = { darwin: 'macos', win32: 'windows' };
 const bundles = { macos: 'dmg', windows: 'nsis' };
 
-export function ship({ root, target }) {
-  const { facts, members } = workspace(root);
+export async function ship({ root, target, skillResource }) {
+  const { facts, members } = (await sharedWorkspace(skillResource)).workspace(root);
   if (!bundles[target] || target !== host[process.platform] || !facts['target-platforms'].includes(target)) {
     throw new Error('Tauri 正式本机候选当前接入已选的 macOS DMG 或 Windows NSIS，需在对应宿主执行');
   }

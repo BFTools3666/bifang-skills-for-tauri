@@ -164,6 +164,8 @@ test("native_dpkg_normalization_preserves_original_payload_and_complete_evidence
   const available = spawnSync("dpkg-deb", ["--version"], { encoding: "utf8", timeout: 5000 });
   if (available.error?.code === "ENOENT") { t.skip("dpkg-deb is not installed on this Linux host"); return; }
   assert.equal(available.status, 0);
+  const rustSkills = process.env.BIFANG_TEST_RUST_SKILLS;
+  if (!rustSkills) { t.skip("BIFANG_TEST_RUST_SKILLS must point to the Rust pack .agents/skills"); return; }
   const sandbox = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "tauri-deb-native-"));
   t.after(() => fs.rmSync(sandbox, { recursive: true, force: true }));
   const root = path.join(sandbox, "project");
@@ -171,6 +173,12 @@ test("native_dpkg_normalization_preserves_original_payload_and_complete_evidence
   const host = process.arch === "x64" ? "x86_64-unknown-linux-gnu" : "aarch64-unknown-linux-gnu";
   const architecture = process.arch === "x64" ? "amd64" : "arm64";
   fs.mkdirSync(root);
+  for (const relative of ["bifang-rust-core/scripts/cargo_device_config.mjs",
+    "bifang-rust-dependency-review/scripts/project_lock_policy.mjs"]) {
+    const installed = path.join(root, ".harness/bifang/skills", relative);
+    fs.mkdirSync(path.dirname(installed), { recursive: true });
+    fs.copyFileSync(path.join(rustSkills, relative), installed);
+  }
   fs.writeFileSync(path.join(root, "Cargo.toml"), '[workspace.package]\nversion = "1.2.3"\n');
   const tools = path.join(sandbox, "tools");
   const setup = new Map([
@@ -212,7 +220,8 @@ test("native_dpkg_normalization_preserves_original_payload_and_complete_evidence
   assert.equal(sha256File(path.join(verified, "DEBIAN/postinst")), sha256File(path.join(originalTree, "DEBIAN/postinst")));
   assert.deepEqual(payloadRecords(verified), payloadRecords(originalTree));
   const helper = fileURLToPath(new URL("./normalize_tauri_deb.mjs", import.meta.url));
-  const cli = spawnSync(process.execPath, [helper, "--project-root", root, "--package-name", "normalized-app", "--input", input, "--require-depends", "libc6"], {
+  const cli = spawnSync(process.execPath, [helper, "--project-root", root, "--package-name", "normalized-app", "--input", input,
+    "--require-depends", "libc6", "--rust-skills", rustSkills], {
     env: { ...process.env, PATH: [tools, path.dirname(process.execPath), process.env.PATH].join(path.delimiter) },
     encoding: "utf8", timeout: 20_000,
   });

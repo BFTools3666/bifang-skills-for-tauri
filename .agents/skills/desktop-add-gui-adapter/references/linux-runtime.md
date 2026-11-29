@@ -51,4 +51,4 @@
 | deb 字段/依赖/payload 检查 | 已核对维度的包结构 | 真实安装、启动与桌面集成 |
 | 当前宿主的一次运行 | 该源码/字节/架构/桌面/场景 | 其他版本、架构、发行版或桌面 |
 
-普通日常维护只运行本次相关回归；本地试包按 [打包引用](../../desktop-build-tauri-local-install/references/tauri-linux.md) 执行。正式候选与 E2E 另走对应入口，不由本知识库补造 Linux 正式候选路线、验收状态或授权。
+普通日常维护只运行本次相关回归；本地试包按 [打包引用](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-build-tauri-local-install/references/tauri-linux.md) 执行。正式候选与 E2E 另走对应入口，不由本知识库补造 Linux 正式候选路线、验收状态或授权。

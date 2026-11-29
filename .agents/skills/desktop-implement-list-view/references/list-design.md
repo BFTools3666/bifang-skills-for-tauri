@@ -2,7 +2,7 @@
 
 `standard_id = tauri-list-view-v2`
 
-本标准适用于使用 React 19.2+、TypeScript 与 Mantine UI 9.x 的 Tauri 桌面列表。结合 `ui.foundation` 的通用数据网格规范，通过 [桌面列表 Skill](../SKILL.md) 实施或审查列表查询、表格呈现、行交互和列偏好。
+本标准适用于使用 React 19.2+、TypeScript 与 Mantine UI 9.x 的 Tauri 桌面列表。结合 `ui.foundation` 的通用数据网格规范，通过 [桌面列表 Skill](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/SKILL.md) 实施或审查列表查询、表格呈现、行交互和列偏好。
 
 ## 状态所有权
 
@@ -66,4 +66,4 @@ TanStack Query v5 的 placeholder 只覆盖新 key pending。换页 error 后显
 - 组件：排序三态与图标/aria-sort、四态、placeholder inert、结果摘要、分页名称、主行表头、选择/action bar、pointer/keyboard/按钮列移动与 live feedback。
 - 在 Tauri WebView 验证浅深条纹、hover/focus/selected/forced-colors、320 CSS px、200% 文本缩放、文本间距覆盖、中英文、长值、Tab/Enter/Space/Radio 方向键、无横向滚动和 Back/Forward/refresh。
 
-使用 [桌面列表清单](checklist.md) 逐项判定 Required、Conditional 和 N/A，记录实际运行的 WebView、数据源和 E2E 验收范围。
+使用 [桌面列表清单](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/checklist.md) 逐项判定 Required、Conditional 和 N/A，记录实际运行的 WebView、数据源和 E2E 验收范围。
