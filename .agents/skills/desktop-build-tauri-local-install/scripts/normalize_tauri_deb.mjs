@@ -8,8 +8,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveCargoDeviceTarget } from "../../bifang-tauri-rust-core/scripts/cargo_device_config.mjs";
-import { assertDependencyLocks } from "../../bifang-tauri-dependency-review/scripts/project_lock_policy.mjs";
+import { resolveCargoDeviceTarget } from "../../../../../bifang-skills-for-rust/.agents/skills/bifang-rust-core/scripts/cargo_device_config.mjs";
+import { assertDependencyLocks } from "../../../../../bifang-skills-for-rust/.agents/skills/bifang-rust-dependency-review/scripts/project_lock_policy.mjs";
 import { ordinaryDirectory, publishDebCollection, sha256File, withDebWorkspace } from "./tauri_deb_artifacts.mjs";
 import { runOwnedCommand } from "./tauri_deb_process.mjs";
 

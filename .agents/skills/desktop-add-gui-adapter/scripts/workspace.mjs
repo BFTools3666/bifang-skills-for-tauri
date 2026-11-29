@@ -8,7 +8,7 @@ const source = relative => fs.readFileSync(new URL('../assets/workspace/' + rela
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const bundleIcons = ['32x32.png', 'icon.icns', 'icon.ico'];
 const crates = {
-  tauri: '2.12.7', 'tauri-build': '2.7.6', 'tauri-plugin-os': '2.4.0',
+  tauri: '~2.13.0', 'tauri-build': '2.8.0', 'tauri-plugin-os': '2.4.0',
   'tauri-plugin-window-state': '2.5.0', 'tauri-plugin-dialog': '2.8.4',
   'tauri-plugin-single-instance': '2.5.5', 'tauri-plugin-deep-link': '2.6.3',
   serde: '1.0.229', serde_json: '1.0.154',
@@ -20,11 +20,11 @@ const dependencies = [
 const devDependencies = ['@tauri-apps/cli', '@types/react', '@types/react-dom', '@vitejs/plugin-react', 'typescript', 'vite'];
 
 function packageManifest(name, version) {
-  const catalog = JSON.parse(fs.readFileSync(new URL('../references/frontend-registry-candidates.json', import.meta.url), 'utf8')).npm;
-  const select = names => Object.fromEntries(names.map(key => [key, catalog[key].dependencyRange ?? '^' + catalog[key].version]));
+  const { npm, constraints } = JSON.parse(fs.readFileSync(new URL('../references/frontend-registry-candidates.json', import.meta.url), 'utf8'));
+  const select = names => Object.fromEntries(names.map(key => [key, npm[key].dependencyRange ?? '^' + npm[key].version]));
   return json({ name: name.replaceAll('_', '-'), private: true, type: 'module', version,
     scripts: { dev: 'vite', build: 'tsc --noEmit && vite build', tauri: 'tauri' },
-    engines: { node: '>=24.0.0' }, dependencies: select(dependencies), devDependencies: select(devDependencies) });
+    engines: { node: constraints.node, pnpm: constraints.pnpm }, dependencies: select(dependencies), devDependencies: select(devDependencies) });
 }
 
 function renderNative({ projectId, nameZh, nameEn }, profile, scheme) {
@@ -83,8 +83,12 @@ export function initialize({ root, identity, options, plan, scaffoldIcon }) {
   const cargo = path.join(root, 'Cargo.toml');
   const original = fs.readFileSync(cargo, 'utf8');
   const rootDeps = ['tauri', 'tauri-build', 'serde', 'serde_json', ...selectedPlugins].map(name => {
-    const features = name === 'serde' ? ['derive'] : name === 'tauri-plugin-single-instance' && deep ? ['deep-link'] : [];
     const version = JSON.stringify(crates[name]);
+    if (name === 'tauri-plugin-dialog') {
+      // rfd 的旧 GTK 绑定与 Tauri 2.13 的 GTK 绑定不能共用一个 Cargo 图。
+      return name + ' = { version = ' + version + ', default-features = false, features = ["xdg-portal"] }';
+    }
+    const features = name === 'serde' ? ['derive'] : name === 'tauri-plugin-single-instance' && deep ? ['deep-link'] : [];
     return name + ' = ' + (features.length ? '{ version = ' + version + ', features = ' + JSON.stringify(features) + ' }' : version);
   });
   const mirrorFiles = [gui + '/package.json', member + '/tauri.conf.json'];

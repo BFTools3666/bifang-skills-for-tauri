@@ -5,7 +5,7 @@ description: 为共享 Rust core 接入 Tauri 2 桌面宿主，按已确认的�
 
 # 接入 Tauri 2 桌面适配器
 
-读取 [Tauri 基线](references/gui-baseline.md)、[React 基线](references/react-frontend-baseline.md) 和 [框架视觉标准](references/mantine-ui-guidelines.md)。Linux 专属运行时问题再读 [Linux 宿主](references/linux-runtime.md)。已有应用沿用当前布局、核心 API、权威配置和已声明依赖。
+读取 [共用 React 标准](../../../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/SKILL.md)、[Tauri 前端接线](references/react-frontend-baseline.md) 和 [宿主基线](references/gui-baseline.md)。界面按 [框架视觉标准](references/mantine-ui-guidelines.md) 实施。Linux 专属运行时问题再读 [Linux 宿主](references/linux-runtime.md)。已有应用沿用当前布局、核心 API、权威配置和已声明依赖。
 
 1. 新项目先按 [Tauri Rust 工作区](../bifang-tauri-rust-core/SKILL.md) 建立项目 core，确认应用身份、实际目标平台和 Tauri 2 GUI。应用 Logo 与图标从 Harness 的 `ui.identity` 取得，Tauri 负责资源落点与 bundle 引用。用 [Tauri 依赖准入](../bifang-tauri-dependency-review/SKILL.md) 复核固定 React/Mantine/Tabler/Router/Query/Jotai/i18n 依赖、锁和工具链。
 2. 用同一份完整能力计划生成九字段配置。在 `docs/GUI_APP_PROFILE.md` 核对并写入配置块，保留已确认的身份信息。快捷键新接入时可用输出的空动作合同，已有应用按其权威动作配置同步。

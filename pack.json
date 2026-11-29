@@ -2,7 +2,10 @@
   "schemaVersion": 1,
   "id": "tauri",
   "title": "Tauri",
-  "repository": { "url": "https://github.com/BFTools3666/bifang-skills-for-tauri", "branch": "main" },
+  "repository": {
+    "url": "https://github.com/BFTools3666/bifang-skills-for-tauri",
+    "branch": "main"
+  },
   "capabilities": [
     {
       "id": "tauri.rust-core",
@@ -14,10 +17,11 @@
         "version": ".agents/skills/bifang-tauri-rust-core/scripts/workspace.mjs"
       },
       "omitFromDownstream": [
-        "assets/core-workspace",
         "scripts/workspace.mjs"
       ],
-      "downstreamSkill": "references/downstream.md"
+      "requires": [
+        "rust.core"
+      ]
     },
     {
       "id": "tauri.file-operations",
@@ -25,7 +29,8 @@
       "phase": "implement",
       "skill": ".agents/skills/bifang-tauri-file-operations/SKILL.md",
       "requires": [
-        "tauri.rust-core"
+        "tauri.rust-core",
+        "rust.file-operations"
       ]
     },
     {
@@ -34,7 +39,8 @@
       "phase": "implement",
       "skill": ".agents/skills/bifang-tauri-external-process/SKILL.md",
       "requires": [
-        "tauri.rust-core"
+        "tauri.rust-core",
+        "rust.external-process"
       ]
     },
     {
@@ -43,7 +49,8 @@
       "phase": "prepare",
       "skill": ".agents/skills/bifang-tauri-dependency-review/SKILL.md",
       "requires": [
-        "tauri.rust-core"
+        "tauri.rust-core",
+        "rust.dependency-review"
       ]
     },
     {
@@ -53,7 +60,8 @@
       "skill": ".agents/skills/bifang-tauri-core-review/SKILL.md",
       "requires": [
         "tauri.rust-core",
-        "tauri.dependency-review"
+        "tauri.dependency-review",
+        "rust.core-review"
       ]
     },
     {
@@ -65,7 +73,8 @@
         "tauri.rust-core",
         "ui.foundation",
         "ui.identity",
-        "tauri.dependency-review"
+        "tauri.dependency-review",
+        "react.foundation"
       ],
       "includes": [
         "tauri.system-locale",
@@ -213,7 +222,8 @@
       "phase": "implement",
       "skill": ".agents/skills/desktop-extract-i18n-strings/SKILL.md",
       "requires": [
-        "tauri.adapter"
+        "tauri.adapter",
+        "react.i18n"
       ]
     },
     {

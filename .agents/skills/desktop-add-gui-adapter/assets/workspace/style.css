@@ -8,6 +8,20 @@
   padding-block: var(--mantine-spacing-xs);
 }
 
+.brand-compact {
+  text-align: center;
+}
+
+.compact-nav-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--mantine-spacing-xs) / 2);
+  font-size: var(--mantine-font-size-xs);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .page {
   width: min(100%, 52rem);
   margin-inline: auto;

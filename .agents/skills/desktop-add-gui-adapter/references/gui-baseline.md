@@ -132,4 +132,6 @@ Tauri 2 和固定 React 前端技术栈是硬规则。替换它们必须记录�
 
 标题回归与门禁同时覆盖 formatter 和实际 `get_app_metadata` 返回的三段标题。后者必须以权威应用名、Cargo 版本和固定 QQ 字段构造，缺字段、字段顺序错误、联系人漂移或重复版本前缀均失败；原生窗口和 `document.title` 消费同一结果。
 
-2026-11-25 的宿主候选为 `tauri = "2.12.7"`、`tauri-build = "2.7.6"`（根 workspace 声明，成员与 build-dependencies 继承）；本轮插件要求 Tauri ^2.12，不能只提高插件而保留 2.0.0 的宿主下界。对应 JavaScript api/cli 使用 `@tauri-apps/api ^2.12.5` 与 `@tauri-apps/cli ^2.12.6`，独立按其官方包版本核对。
+根 workspace 声明 `tauri = "~2.13.0"` 与 `tauri-build = "2.8.0"`，成员与 build-dependencies 继承。Tauri Rust core 和 JavaScript API 使用同一 major/minor，生成项目将 `@tauri-apps/api` 和 `@tauri-apps/cli` 限定在 2.13 系列。升级系列时同步检查 Rust 和 npm 的实际解析版本，再用现有锁文件复测构建。
+
+`tauri-plugin-dialog` 关闭默认 GTK 后端并启用官方 `xdg-portal` feature。Linux 的文件选择使用桌面门户，避免与 Tauri 2.13 已选的 GTK 绑定发生 Cargo 链接冲突。macOS 和 Windows 使用插件对应平台的原生实现。

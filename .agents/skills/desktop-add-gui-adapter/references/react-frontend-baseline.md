@@ -1,6 +1,6 @@
 # Tauri GUI React 前端基线
 
-这是 Tauri GUI 适配器的前端基线。
+先读 [共用 React 工程基线](../../../../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/SKILL.md)。本页给出 Tauri WebView 的固定技术栈、版本兼容、桌面状态与原生命令接线。
 
 ## 固定技术栈
 
@@ -16,37 +16,37 @@
 
 实施适配器时为每个直接包声明满足实际 API、Node.js、Tauri WebView、平台和安全约束的最低兼容稳定范围。`dependencies`/`devDependencies` 使用带完整三段下界的 caret（例如 `^1.2.3`），或上游官方明确支持的兼容范围；禁止裸精确版本、`latest`、tag、通配符和无下界范围。确需因上游缺陷或互操作约束精确固定时，先记录硬规则例外与解除条件。
 
-截至 2026-11-25，当前经 registry 元数据、peer 与 engine 筛选的 GUI 前端候选完整三段下界如下；在真实 GUI 下游完成最低 Node.js/pnpm、lowest-direct 解析、类型检查、非空测试与生产构建前保持 `Unverified`。实际通过后才可成为该项目的兼容下界；写入 `package.json` 时保留表内兼容范围；存在官方 peer 上界的包必须显式保留该上界，不得扩张为 caret 或改成精确锁定：
+截至 2026-11-29，当前经 registry 元数据、peer 与 engine 筛选的 GUI 前端候选完整三段下界如下；在真实 GUI 下游完成最低 Node.js/pnpm、lowest-direct 解析、类型检查、非空测试与生产构建前保持 `Unverified`。实际通过后才可成为该项目的兼容下界；写入 `package.json` 时保留表内兼容范围；存在官方 peer 上界的包必须显式保留该上界，不得扩张为 caret 或改成精确锁定：
 
 | 直接包 | 最低兼容范围 |
 |---|---|
-| `@tauri-apps/api` | `^2.12.5` |
+| `@tauri-apps/api` | `>=2.13.0 <2.14.0` |
 | `@tauri-apps/plugin-dialog` | `^2.8.4` |
 | `react` / `react-dom` | `^19.3.1` |
-| `@mantine/core` / `@mantine/hooks` | `^9.8.2` |
+| `@mantine/core` / `@mantine/hooks` | `^9.8.3` |
 | `@tabler/icons-react` | `^3.53.0` |
 | `@tanstack/react-router` | `^1.170.46` |
 | `@tanstack/router-plugin` | `^1.169.0` |
 | `@tanstack/react-query` | `^5.108.4` |
 | `jotai` | `^3.0.2` |
-| `i18next` | `^27.2.9` |
+| `i18next` | `^27.2.10` |
 | `react-i18next` | `^18.0.3` |
-| `vite` | `^8.3.8` |
+| `vite` | `^8.4.0` |
 | `@vitejs/plugin-react` | `^6.3.0` |
 | `typescript` | `>=6.0.3 <6.1.0` |
-| `eslint` | `^10.15.0` |
+| `eslint` | `^10.16.0` |
 | `typescript-eslint` | `^8.74.0` |
 | `prettier` | `^3.10.1` |
 | `vitest` | `^4.1.12` |
-| `@types/react` | `^19.3.2` |
+| `@types/react` | `^19.3.3` |
 | `@types/react-dom` | `^19.3.0` |
-| `@types/node` | `^24.19.3` |
+| `@types/node` | `^24.19.4` |
 | `@testing-library/dom` | `^10.4.2` |
 | `@testing-library/react` | `^16.3.3` |
 | `@testing-library/jest-dom` | `^7.0.1` |
 | `@testing-library/user-event` | `^14.6.13` |
 | `jsdom` | `^29.1.1` |
-| `@tauri-apps/cli` | `^2.12.6` |
+| `@tauri-apps/cli` | `>=2.13.0 <2.14.0` |
 
 有列表页时才在对应前端本地依赖中声明 `@dnd-kit/core: ^6.3.1` 与 `@dnd-kit/sortable: ^10.0.0`；无列表页的中性 GUI 不预装。
 
@@ -54,11 +54,11 @@
 
 `@tauri-apps/plugin-dialog` 是所有 GUI 的固定生产依赖，不按 profile 裁剪。前端仅通过官方包调用 dialog guest API；主窗口 capability 必须且只能用一个 `dialog:default` 覆盖 message、open、save 全部官方对话框类型，不得追加 partial allow、deprecated `ask`/`confirm` alias、deny 项、wildcard 或任何文件系统权限。dialog 返回的用户选择只表示路径值或取消结果；实际读取、写入与业务处理仍需独立批准的窄 adapter/core 能力。
 
-`package.json` 必须以 `engines.node: ">=24.0.0"` 和 `engines.pnpm: ">=12.4.1"` 表达当前最低工具范围。已安装的任何更高正式版本都在 Node.js 连续范围内直接通过；缺失或低于下界时，环境门禁选择官方索引中的最高 LTS 系列及其最新稳定补丁安装。`@types/node ^24.19.3` 是 Vite 8 类型声明与复制的 TypeScript 检查脚本直接消费的开发依赖，不能依赖 Vite/Vitest 的 optional peer 被 pnpm 间接提升。测试环境固定使用 `jsdom ^29.1.1`，其 Node.js engine 连续覆盖 `>=24.0.0`；不得升级到会重新排除 Node.js 25.x 等更高正式主版的 jsdom 版本。不得把旧式精确 `packageManager` 字段当作兼容要求；若生成工具为 Corepack 溯源必须写入该字段，它只属于实际解析元数据，不能替代 `engines` 范围或下界验证。缺省或 `dependency-lock-policy = "ignored"` 时，正常安装可生成 Git 忽略的本地 `pnpm-lock.yaml`；显式 `tracked` 时，GUI 根的 `pnpm-lock.yaml` 必须受 Git 跟踪并以冻结安装复核。锁文件策略不改变清单下界。
+`package.json` 必须以 `engines.node: ">=24.0.0"` 和 `engines.pnpm: ">=12.23.0"` 表达当前最低工具范围。已安装的任何更高正式版本都在 Node.js 连续范围内直接通过；缺失或低于下界时，环境门禁选择官方索引中的最高 LTS 系列及其最新稳定补丁安装。`@types/node ^24.19.4` 是 Vite 8 类型声明与复制的 TypeScript 检查脚本直接消费的开发依赖，不能依赖 Vite/Vitest 的 optional peer 被 pnpm 间接提升。测试环境固定使用 `jsdom ^29.1.1`，其 Node.js engine 连续覆盖 `>=24.0.0`；不得升级到会重新排除 Node.js 25.x 等更高正式主版的 jsdom 版本。不得把旧式精确 `packageManager` 字段当作兼容要求；若生成工具为 Corepack 溯源必须写入该字段，它只属于实际解析元数据，不能替代 `engines` 范围或下界验证。缺省或 `dependency-lock-policy = "ignored"` 时，正常安装可生成 Git 忽略的本地 `pnpm-lock.yaml`；显式 `tracked` 时，GUI 根的 `pnpm-lock.yaml` 必须受 Git 跟踪并以冻结安装复核。锁文件策略不改变清单下界。
 
 新增或提高直接下界时，在临时副本的 `pnpm-workspace.yaml` 中设置 `resolutionMode: lowest-direct`，于声明的最低 Node.js/pnpm 环境运行受影响的类型检查、非空单元测试与生产构建。最低版本解析只用于证明下界；正常安装可选择范围内较新的稳定版本。缺省锁策略下本地锁文件不进入 Git；已有下游显式选择 `tracked` 时跟踪 GUI 根锁文件。
 
-2026-11-25 兼容筛选保留 TypeScript `>=6.0.3 <6.1.0`、Vitest 4.1.12、`@testing-library/jest-dom 7.0.1` 与 jsdom 29.1.1：`^6.0.3` 会允许 6.1+，因此不能表达当前 `typescript-eslint@8.74.0` 的 `<6.1.0` peer；初始化构建前直接检查实际 package 声明的完整范围，不能只验证锁中碰巧安装的 6.0.3。TypeScript 7.0.2 同样不满足该 peer，Vitest 5.1.1 排除 Node.js 25，`@testing-library/jest-dom 8.0.0` 要求 `vitest >=5 <6`，jsdom 31.0.1 排除 Node.js 24.0–24.14 和 25。`@types/node` 使用最新 24.x（24.19.3）约束最低运行时可调用的 API；不能据 26.x 类型可安装就假设 Node.js 24 支持对应新 API。`i18next 27.2.9` 与 `react-i18next 18.0.3` 需成套升级并均满足 `Node >=22` 与 React 19。Jotai 3.0.2 的公共 atom/store/Provider 用法已按当前模板核对；不使用 v3 删除的 atomFamily、loadable、setSelf。完整候选元数据与来源见 [registry-candidates.json](frontend-registry-candidates.json)。
+2026-11-29 兼容筛选保留 TypeScript `>=6.0.3 <6.1.0`、Vitest 4.1.12、`@testing-library/jest-dom 7.0.1` 与 jsdom 29.1.1：`^6.0.3` 会允许 6.1+，因此不能表达当前 `typescript-eslint@8.74.0` 的 `<6.1.0` peer；初始化构建前直接检查实际 package 声明的完整范围，不能只验证锁中碰巧安装的 6.0.3。TypeScript 7.0.2 同样不满足该 peer，Vitest 5.1.2 排除 Node.js 25，`@testing-library/jest-dom 8.0.0` 要求 `vitest >=5 <6`，jsdom 31.0.1 排除 Node.js 24.0–24.14 和 25。`@types/node` 使用最新 24.x（24.19.4）约束最低运行时可调用的 API；不能据 26.x 类型可安装就假设 Node.js 24 支持对应新 API。`i18next 27.2.10` 与 `react-i18next 18.0.3` 需成套升级并均满足 `Node >=22` 与 React 19。Jotai 3.0.2 的公共 atom/store/Provider 用法已按当前模板核对；不使用 v3 删除的 atomFamily、loadable、setSelf。完整候选元数据与来源见 [registry-candidates.json](frontend-registry-candidates.json)。
 
 ## 状态所有权
 
@@ -72,17 +72,13 @@
 | 当前主题偏好与切换交互 | Mantine color-scheme context；`light`/`dark`/`auto` 由唯一 color-scheme manager 持久化到 GUI 设备级本地存储，不进入 Jotai、Query 或 core |
 | 领域规则、持久记录和权威应用状态 | Tauri 命令背后的共享核心/存储 |
 
-不得把 Query 结果镜像到 Jotai，不得在 atom 中放置持久领域状态，也不得把路由状态用作第二持久层。视图必须从所有权来源派生。
-
 ## UI 与架构
 
-- 完整遵守 [Tauri 框架标准](tauri-gui.md) 精确命中的标准；[Mantine UI 实施入口](mantine-ui-guidelines.md)只负责指向统一事实源。每个 React 根只挂载一个 `MantineProvider`，主题和语义令牌只有一个入口。
-- 优先使用 Mantine 组件、布局原语、焦点行为和主题令牌。自定义组件必须代表 Mantine 组合无法表达的已批准交互或样式需求。
+- 使用 [Tauri 框架标准](tauri-gui.md) 及 [Mantine UI 实施入口](mantine-ui-guidelines.md) 核对桌面布局、主题和宿主交互。
 - 保持路由定义和加载器轻量。当预取能防止瀑布请求时，将 TanStack Router 加载器与 TanStack Query 集成，但只保留一个 QueryClient/缓存。
 - 只有本地组件状态不足且状态确需跨组件或跨路由保留时才使用 Jotai；atom 应保持小而且按用途命名。普通页面的 URL/search 只用于明确批准的可分享导航事实，不得作为进程页面会话的隐式持久层；`tauri.list-view` 是明确批准的列表查询状态例外。
 - 前端代码使用窄而有类型的 Tauri 命令。它不包含业务规则、迁移、平台无关验证或第二套持久存储。
 - React event handler、Router loader、Query mutation 和 atom 只管理导航、请求生命周期或纯交互状态；它们不得编排多个命令来决定业务结果。需要条件、重试或状态决策的工作流必须由单个 core 用例通过窄 Tauri 命令暴露。
-- React 事件必须绑定在拥有动作的语义控件本身，不得由 Card、`Table.Tr`、`Table.Td` 等父级代理按钮、链接、`Switch` 或 `Checkbox` 动作；父级有自己的独立动作时应隔离冲突传播。表格中的 `Switch` 只能因用户操作该控件而切换，点击所在行或单元格不得切换。
 - 普通页面会话 atom 只保存控件值，不接入 `atomWithStorage`、Web Storage、Tauri Store、文件/数据库或 URL，也不镜像 Query/core 数据；查询范围或页大小变化时 page=1，只有 Query 成功空页且 page>1 时回第 1 页。复用品牌包 `pageSessionState.ts`/`PageSessionState.test.ts` 作为普通页面基线。列表页必须改读 `tauri.list-view`：显式 URL 优先、完全无列表参数时才以 sessionStorage 恢复，行数据只归 TanStack Query，每页 key 完整，列配置独立 localStorage，成功越界回末页。
 - 在 Tauri 中打包本地前端资产。GUI 下游保留该 Skill 的品牌源资产，运行时只复制所选页面需要的资源；初始化固定建立 `/settings`，`/about` 与 `/sponsor` 按 profile 选择存在。侧栏展示值统一消费 `appDesignTokens.ts` 的 `APP_LAYOUT_TOKENS.sidebar`；compact 保持全宽居中竖排且不折叠，detailed 保持展开横排、收起图标与 Tooltip。产品功能项从顶部向下增长，底部按已选赞助、固定设置、已选关于生成。Mantine provider 使用 `defaultColorScheme="auto"`、显式 local-storage manager 和唯一 CSS variables resolver；设置页只提交语言和 `light`/`dark`/`auto`。选择 Sponsor 时按 manifest 原样复制完整媒体并适配亮暗主题；选择 About 时显示当前应用名/版本、作者、联系方式、免责声明、更新日志。未选页面不得有路由、导航入口或运行时资源。
 - 选择 About 时，`releaseNotesResource.ts` 只调用固定 `load_release_notes` Tauri 命令并把 IPC 值从 `unknown` 严格收窄；`AboutPageTemplate` 默认使用该加载器，弹窗提供 loading、失败与自身绑定的重试，不显示原始本机错误。页面的十版/十条裁剪只是防御性显示上限，不能替代 Rust、发布准备和构建资源门禁。未选择 About 时不得复制加载器、弹窗或相应测试；不得改用通用前端文件系统插件。

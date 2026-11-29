@@ -1,7 +1,7 @@
 import '@mantine/core/styles.css';
 import { AppShell, Button, Card, Group, MantineProvider, NavLink, SegmentedControl, Stack, Text, Title, useMantineColorScheme } from '@mantine/core';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { createRootRoute, createRoute, createRouter, Outlet, RouterProvider, useNavigate, useRouterState } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvider, useRouterState } from '@tanstack/react-router';
 import { IconHome2, IconSettings2 } from '@tabler/icons-react';
 import { invoke } from '@tauri-apps/api/core';
 import { message } from '@tauri-apps/plugin-dialog';
@@ -35,19 +35,41 @@ function useAppMetadata() {
 function Shell() {
   const { t, i18n } = useTranslation();
   const metadata = useAppMetadata();
-  const navigate = useNavigate();
   const activePath = useRouterState({ select: state => state.location.pathname });
   const title = i18n.language === 'zh' ? identity.nameZh : identity.nameEn;
   const shownVersion = 'v' + (metadata.data?.version ?? version);
   const compact = identity.sidebarMode === 'compact';
+  const navigation = [
+    { to: '/', label: t('home'), Icon: IconHome2 },
+    { to: '/settings', label: t('settings'), Icon: IconSettings2 },
+  ] as const;
   useEffect(() => { document.documentElement.lang = i18n.language; document.title = title + ' ' + shownVersion; }, [title, shownVersion, i18n.language]);
   return (
     <AppShell navbar={{ width: compact ? 88 : 224, breakpoint: 0 }} padding="xl">
-      <AppShell.Navbar p="md">
-        <Stack gap="sm">
-          <div className="brand"><Text fw={700}>{title}</Text><Text size="xs" c="dimmed">{shownVersion}</Text></div>
-          <NavLink active={activePath === '/'} label={t('home')} leftSection={<IconHome2 size={17} />} onClick={() => void navigate({ to: '/' })} />
-          <NavLink active={activePath === '/settings'} label={t('settings')} leftSection={<IconSettings2 size={17} />} onClick={() => void navigate({ to: '/settings' })} />
+      <AppShell.Navbar p={compact ? 'xs' : 'md'}>
+        <Stack gap="sm" h="100%">
+          <div className={compact ? 'brand brand-compact' : 'brand'}>
+            <Text size={compact ? 'sm' : undefined} fw={700}>{title}</Text>
+            <Text size="xs" c="dimmed">{shownVersion}</Text>
+          </div>
+          {navigation.map(({ to, label, Icon }) => {
+            const icon = <Icon size={16} aria-hidden="true" />;
+            const active = activePath === to;
+            return (
+              <NavLink
+                key={to}
+                component={Link}
+                to={to}
+                mt={to === '/settings' ? 'auto' : undefined}
+                active={active}
+                aria-current={active ? 'page' : undefined}
+                aria-label={label}
+                leftSection={compact ? undefined : icon}
+                label={compact ? <span className="compact-nav-label">{icon}<span>{label}</span></span> : label}
+                styles={compact ? { label: { whiteSpace: 'normal' } } : undefined}
+              />
+            );
+          })}
         </Stack>
       </AppShell.Navbar>
       <AppShell.Main><div className="page"><Outlet /></div></AppShell.Main>
