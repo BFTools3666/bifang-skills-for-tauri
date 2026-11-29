@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "id": "tauri",
+  "title": "Tauri",
+  "repository": { "url": "https://github.com/BFTools3666/bifang-skills-for-tauri", "branch": "main" },
+  "capabilities": [
+    {
+      "id": "tauri.rust-core",
+      "title": "Tauri Rust 工作区与核心 crate",
+      "phase": "prepare",
+      "skill": ".agents/skills/bifang-tauri-rust-core/SKILL.md",
+      "hooks": {
+        "initialize": ".agents/skills/bifang-tauri-rust-core/scripts/workspace.mjs",
+        "version": ".agents/skills/bifang-tauri-rust-core/scripts/workspace.mjs"
+      },
+      "omitFromDownstream": [
+        "assets/core-workspace",
+        "scripts/workspace.mjs"
+      ],
+      "downstreamSkill": "references/downstream.md"
+    },
+    {
+      "id": "tauri.file-operations",
+      "title": "文件读写与数据保留",
+      "phase": "implement",
+      "skill": ".agents/skills/bifang-tauri-file-operations/SKILL.md",
+      "requires": [
+        "tauri.rust-core"
+      ]
+    },
+    {
+      "id": "tauri.external-process",
+      "title": "受限外部进程",
+      "phase": "implement",
+      "skill": ".agents/skills/bifang-tauri-external-process/SKILL.md",
+      "requires": [
+        "tauri.rust-core"
+      ]
+    },
+    {
+      "id": "tauri.dependency-review",
+      "title": "Cargo 依赖与锁文件准入",
+      "phase": "prepare",
+      "skill": ".agents/skills/bifang-tauri-dependency-review/SKILL.md",
+      "requires": [
+        "tauri.rust-core"
+      ]
+    },
+    {
+      "id": "tauri.core-review",
+      "title": "Core 与适配器边界审查",
+      "phase": "verify",
+      "skill": ".agents/skills/bifang-tauri-core-review/SKILL.md",
+      "requires": [
+        "tauri.rust-core",
+        "tauri.dependency-review"
+      ]
+    },
+    {
+      "id": "tauri.adapter",
+      "title": "Tauri 2 桌面适配器",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-adapter/SKILL.md",
+      "requires": [
+        "tauri.rust-core",
+        "ui.foundation",
+        "ui.identity",
+        "tauri.dependency-review"
+      ],
+      "includes": [
+        "tauri.system-locale",
+        "tauri.window-state",
+        "tauri.dialog",
+        "tauri.support-surfaces",
+        "tauri.package"
+      ],
+      "projectEntry": true,
+      "hooks": {
+        "initialize": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs",
+        "check": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs"
+      },
+      "omitFromDownstream": [
+        "assets/workspace",
+        "scripts/workspace.mjs"
+      ],
+      "downstreamSkill": "references/downstream.md"
+    },
+    {
+      "id": "tauri.system-locale",
+      "title": "系统语言探测",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-system-locale/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.window-state",
+      "title": "窗口状态恢复",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-window-state/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.dialog",
+      "title": "系统对话框",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-dialog/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.single-instance",
+      "title": "单实例与主窗口恢复",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-single-instance/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.deep-link",
+      "title": "恢复主窗口的深链接",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-deep-link/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ],
+      "requiresSelection": [
+        "tauri.single-instance"
+      ]
+    },
+    {
+      "id": "tauri.system-tray",
+      "title": "托盘与关闭隐藏",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-system-tray/SKILL.md",
+      "requires": [
+        "tauri.adapter",
+        "tauri.system-locale"
+      ]
+    },
+    {
+      "id": "tauri.system-notifications",
+      "title": "系统通知",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-system-notifications/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.autostart",
+      "title": "开机自启",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-autostart/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.global-shortcut",
+      "title": "全局快捷键",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-gui-global-shortcut/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.support-surfaces",
+      "title": "标题、侧栏、设置与本地支持界面",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-prepare-gui-support-surfaces/SKILL.md",
+      "requires": [
+        "tauri.adapter",
+        "ui.brand-support"
+      ]
+    },
+    {
+      "id": "tauri.about",
+      "title": "关于页与离线更新日志",
+      "phase": "implement",
+      "skill": ".agents/skills/bifang-tauri-about/SKILL.md",
+      "requires": [
+        "tauri.support-surfaces"
+      ]
+    },
+    {
+      "id": "tauri.sponsor",
+      "title": "本地赞助页与媒体",
+      "phase": "implement",
+      "skill": ".agents/skills/bifang-tauri-sponsor/SKILL.md",
+      "requires": [
+        "tauri.support-surfaces"
+      ]
+    },
+    {
+      "id": "tauri.list-view",
+      "title": "Tauri Mantine 列表与表格",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-implement-list-view/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.i18n",
+      "title": "React 与 Rust 用户文案国际化",
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-extract-i18n-strings/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.verify",
+      "title": "Tauri 桌面接线与真实启动验证",
+      "phase": "verify",
+      "skill": ".agents/skills/desktop-test-gui-initialization-e2e/SKILL.md",
+      "requires": [
+        "tauri.adapter"
+      ]
+    },
+    {
+      "id": "tauri.package",
+      "title": "Tauri 本机安装包",
+      "phase": "deliver",
+      "skill": ".agents/skills/desktop-build-tauri-local-install/SKILL.md",
+      "packageForm": "references/package-form.json",
+      "requires": [
+        "tauri.adapter"
+      ],
+      "hooks": {
+        "ship": ".agents/skills/desktop-build-tauri-local-install/scripts/release.mjs"
+      },
+      "omitFromDownstream": [
+        "scripts/release.mjs"
+      ]
+    }
+  ]
+}

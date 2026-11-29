@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "title": "Tauri 本机安装包",
+  "targetPrompt": "选择项目已启用且有同架构原生宿主的打包目标",
+  "targets": [
+    {
+      "value": "macos",
+      "label": "macOS DMG",
+      "workflow": "ship",
+      "guidance": "在 macOS 构建，核对项目发布配置、DMG 与其中应用的签名状态。"
+    },
+    {
+      "value": "windows",
+      "label": "Windows NSIS",
+      "workflow": "ship",
+      "guidance": "在 Windows 构建，核对项目发布配置与本次生成的 NSIS 安装器。"
+    },
+    {
+      "value": "linux",
+      "label": "Linux deb / AppImage 试包",
+      "workflow": "project",
+      "guidance": "在原生 Linux GNU 宿主按包内试包指南生成并检查适用格式。"
+    }
+  ],
+  "confirmations": [
+    "核对 GUI 成员和项目启用的平台，记录目标架构与安装包格式。",
+    "确认试装或交付用途，并从项目配置核对本轮签名及随包资源。"
+  ]
+}

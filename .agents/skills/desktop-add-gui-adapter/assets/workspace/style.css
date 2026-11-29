@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light dark;
+}
+
+.brand {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-block: var(--mantine-spacing-xs);
+}
+
+.page {
+  width: min(100%, 52rem);
+  margin-inline: auto;
+}
+
+.mantine-NavLink-root {
+  border-radius: var(--mantine-radius-md);
+}

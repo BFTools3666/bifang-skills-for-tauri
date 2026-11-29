@@ -1,0 +1,170 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { workspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
+import { profileFromPlan } from './tauri_profile_from_plan.mjs';
+
+const source = relative => fs.readFileSync(new URL('../assets/workspace/' + relative, import.meta.url), 'utf8');
+const json = value => JSON.stringify(value, null, 2) + '\n';
+const bundleIcons = ['32x32.png', 'icon.icns', 'icon.ico'];
+const crates = {
+  tauri: '2.12.7', 'tauri-build': '2.7.6', 'tauri-plugin-os': '2.4.0',
+  'tauri-plugin-window-state': '2.5.0', 'tauri-plugin-dialog': '2.8.4',
+  'tauri-plugin-single-instance': '2.5.5', 'tauri-plugin-deep-link': '2.6.3',
+  serde: '1.0.229', serde_json: '1.0.154',
+};
+const dependencies = [
+  'react', 'react-dom', '@mantine/core', '@mantine/hooks', '@tabler/icons-react', '@tanstack/react-router',
+  '@tanstack/react-query', '@tauri-apps/api', '@tauri-apps/plugin-dialog', 'i18next', 'react-i18next',
+];
+const devDependencies = ['@tauri-apps/cli', '@types/react', '@types/react-dom', '@vitejs/plugin-react', 'typescript', 'vite'];
+
+function packageManifest(name, version) {
+  const catalog = JSON.parse(fs.readFileSync(new URL('../references/frontend-registry-candidates.json', import.meta.url), 'utf8')).npm;
+  const select = names => Object.fromEntries(names.map(key => [key, catalog[key].dependencyRange ?? '^' + catalog[key].version]));
+  return json({ name: name.replaceAll('_', '-'), private: true, type: 'module', version,
+    scripts: { dev: 'vite', build: 'tsc --noEmit && vite build', tauri: 'tauri' },
+    engines: { node: '>=24.0.0' }, dependencies: select(dependencies), devDependencies: select(devDependencies) });
+}
+
+function renderNative({ projectId, nameZh, nameEn }, profile, scheme) {
+  const single = profile.single_instance === 'enabled';
+  const deep = profile.deep_link === 'enabled';
+  const values = {
+    CORE_CRATE: projectId + '_core', NAME_ZH: JSON.stringify(nameZh), NAME_EN: JSON.stringify(nameEn),
+    RESTORE: single ? source('restore.rs') : '',
+    DEEP_LINK: deep ? source('deep_link.rs.template').replace('__URL__', scheme + '://restore') : '',
+    PLUGINS: single ? '.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| restore_main_window(app)))' +
+      (deep ? '\n        .plugin(tauri_plugin_deep_link::init())' : '') : '',
+    SETUP: deep ? '.setup(|app| configure_deep_links(app))' : '',
+    TESTS: deep ? source('native_tests.rs') : '',
+  };
+  const rendered = source('lib.rs.template').replace(/__([A-Z_]+)__/gu, (_, name) => {
+    if (!Object.hasOwn(values, name)) throw new Error('未知 Tauri 模板变量：' + name);
+    return values[name];
+  });
+  const formatted = spawnSync('rustfmt', ['--edition', '2024', '--emit', 'stdout', '--config', 'skip_children=true'], {
+    input: rendered, encoding: 'utf8', timeout: 30_000,
+  });
+  if (formatted.status !== 0) throw new Error('Tauri Rust 模板格式检查失败：' + (formatted.error?.message ?? formatted.stderr));
+  return formatted.stdout;
+}
+
+function memberManifest(projectId, plugins) {
+  const name = projectId + '_gui';
+  const deps = [projectId + '_core', 'tauri', 'serde', 'serde_json', ...plugins].map(key => key + '.workspace = true');
+  return [
+    '[package]', 'name = "' + name + '"', 'version.workspace = true', 'edition.workspace = true', 'rust-version.workspace = true',
+    '', '[build-dependencies]', 'tauri-build.workspace = true', '', '[dependencies]', ...deps, '',
+  ].join('\n');
+}
+
+export function initialize({ root, identity, options, plan, scaffoldIcon }) {
+  for (const key of Object.keys(options)) if (key !== 'sidebarMode') throw new Error('未知 Tauri 初始化参数：' + key);
+  if (identity.targetPlatforms.some(platform => !['macos', 'windows', 'linux'].includes(platform))) {
+    throw new Error('Tauri 初始化支持 macOS、Windows、Linux 目标');
+  }
+  const profile = profileFromPlan(plan, options.sidebarMode);
+  const single = profile.single_instance === 'enabled';
+  const deep = profile.deep_link === 'enabled';
+  const unsupported = Object.entries(profile).filter(([field, value]) =>
+    !['single_instance', 'deep_link', 'sidebar_mode'].includes(field) && value === 'enabled');
+  if (unsupported.length) throw new Error('需在创建前为这些选项补齐自动接线：' + unsupported.map(([field]) => field).join('、'));
+  const { projectId, nameZh, nameEn } = identity;
+  const { facts, core } = workspace(root);
+  if (facts['project-id'] !== projectId || facts.interfaces.length) throw new Error('需要同名的 core-only 工作区');
+  const gui = projectId + '_gui';
+  const member = gui + '/src-tauri';
+  const scheme = 'app-' + projectId.replaceAll('_', '-');
+  const selectedPlugins = [
+    'tauri-plugin-os', 'tauri-plugin-window-state', 'tauri-plugin-dialog',
+    ...(single ? ['tauri-plugin-single-instance'] : []), ...(deep ? ['tauri-plugin-deep-link'] : []),
+  ];
+  const cargo = path.join(root, 'Cargo.toml');
+  const original = fs.readFileSync(cargo, 'utf8');
+  const rootDeps = ['tauri', 'tauri-build', 'serde', 'serde_json', ...selectedPlugins].map(name => {
+    const features = name === 'serde' ? ['derive'] : name === 'tauri-plugin-single-instance' && deep ? ['deep-link'] : [];
+    const version = JSON.stringify(crates[name]);
+    return name + ' = ' + (features.length ? '{ version = ' + version + ', features = ' + JSON.stringify(features) + ' }' : version);
+  });
+  const mirrorFiles = [gui + '/package.json', member + '/tauri.conf.json'];
+  const nextCargo = original.replace(/^members = .*$/mu, 'members = ' + JSON.stringify([projectId + '_core', member]))
+    .replace(/^interfaces = \[\]$/mu, 'interfaces = ["gui"]\ngui-framework = "tauri"\ngui-root = "' + gui +
+      '"\nversion-mirrors = ' + JSON.stringify(mirrorFiles)) + rootDeps.join('\n') + '\n';
+  const config = {
+    productName: nameEn, identifier: 'com.bifang.' + projectId.replaceAll('_', '-'), version: core.version,
+    build: { beforeDevCommand: 'pnpm dev', beforeBuildCommand: 'pnpm build',
+      devUrl: 'http://localhost:1420', frontendDist: '../dist' },
+    app: { windows: [{ label: 'main', title: nameZh + ' v' + core.version, width: 1440, height: 900,
+      minWidth: 960, minHeight: 640, center: true, preventOverflow: true }],
+    security: { capabilities: ['main'], csp: "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'" } },
+    bundle: { active: true, icon: bundleIcons.map(name => 'icons/' + name) },
+    ...(deep ? { plugins: { 'deep-link': { desktop: { schemes: [scheme] } } } } : {}),
+  };
+  const files = new Map([
+    [gui + '/package.json', packageManifest(gui, core.version)],
+    [gui + '/index.html', source('index.html')],
+    [gui + '/vite.config.ts', source('vite.config.ts')],
+    [gui + '/tsconfig.json', source('tsconfig.json')],
+    [gui + '/src/main.tsx', source('main.tsx')],
+    [gui + '/src/style.css', source('style.css')],
+    [gui + '/src/identity.ts', "export const identity: { nameZh: string; nameEn: string; sidebarMode: 'compact' | 'detailed' } = " +
+      json({ nameZh, nameEn, sidebarMode: profile.sidebar_mode }).trimEnd() + ';\n'],
+    [member + '/Cargo.toml', memberManifest(projectId, selectedPlugins)],
+    [member + '/build.rs', 'fn main() {\n    tauri_build::build();\n}\n'],
+    [member + '/src/main.rs', '#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]\n\nfn main() -> tauri::Result<()> {\n    ' + gui + '::run()\n}\n'],
+    [member + '/src/lib.rs', renderNative(identity, profile, scheme)],
+    [member + '/tauri.conf.json', json(config)],
+    [member + '/tauri.release.conf.json', json({ bundle: { resources: { '../../release-notes.json': 'release-notes.json' } } })],
+    [member + '/capabilities/main.json', json({ identifier: 'main', windows: ['main'], permissions: ['core:default', 'dialog:default'] })],
+    ['docs/GUI_APP_PROFILE.md', '# ' + nameZh + ' 桌面配置\n\n' + nameEn + '\n\n' +
+      '\x60\x60\x60gui-initialization-config\n' + Object.entries(profile).map(([key, value]) => key + ': ' + value).join('\n') + '\n\x60\x60\x60\n'],
+  ]);
+  for (const name of bundleIcons) files.set(member + '/icons/' + name, scaffoldIcon(name));
+  for (const [relative, bytes] of files) {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes, { flag: 'wx' });
+  }
+  fs.writeFileSync(cargo, nextCargo);
+  return { member: gui, optional: { singleInstance: single, deepLink: deep } };
+}
+
+export function check({ root, plan }) {
+  const { facts, members, core } = workspace(root);
+  const member = members.find(pkg => pkg.name === facts['project-id'] + '_gui');
+  if (!facts.interfaces.includes('gui') || ![undefined, 'tauri'].includes(facts['gui-framework']) || !member) {
+    throw new Error('项目没有与所选能力对应的 Tauri workspace');
+  }
+  const native = path.dirname(member.manifest_path);
+  const config = JSON.parse(fs.readFileSync(path.join(native, 'tauri.conf.json'), 'utf8'));
+  if (!config.app?.windows?.some(window => window.label === 'main') ||
+      !member.dependencies.some(dep => dep.name === core.name)) throw new Error('Tauri 主窗口或共享核心接线缺失');
+  const snapshot = fs.readFileSync(path.join(root, 'docs/GUI_APP_PROFILE.md'), 'utf8');
+  const match = [...snapshot.matchAll(/\x60\x60\x60gui-initialization-config[ \t]*\r?\n([\s\S]+?)\r?\n\x60\x60\x60/gu)];
+  if (match.length !== 1) throw new Error('需要唯一的 Tauri 桌面配置块');
+  const profile = profileFromPlan(plan);
+  for (const [field, expected] of Object.entries(profile)) {
+    if (field === 'sidebar_mode') continue;
+    const values = [...match[0][1].matchAll(new RegExp('^' + field + '\\s*[:=]\\s*(enabled|disabled)\\s*$', 'gmu'))];
+    if (values.length !== 1 || values[0][1] !== expected) throw new Error('选择与现有 Tauri 设置不同：' + field);
+  }
+  const dependencyNames = new Set(member.dependencies.map(dep => dep.name));
+  for (const capability of ['os', 'window-state', 'dialog']) {
+    if (!dependencyNames.has('tauri-plugin-' + capability)) throw new Error('Tauri 固定插件缺失：' + capability);
+  }
+  for (const [field, plugin] of [['single_instance', 'single-instance'], ['deep_link', 'deep-link']]) {
+    if ((profile[field] === 'enabled') !== dependencyNames.has('tauri-plugin-' + plugin)) {
+      throw new Error('Tauri 配置与插件依赖不一致：' + field);
+    }
+  }
+  const scheme = 'app-' + facts['project-id'].replaceAll('_', '-');
+  const deep = profile.deep_link === 'enabled';
+  const single = member.dependencies.find(dep => dep.name === 'tauri-plugin-single-instance');
+  if (deep !== Boolean(single?.features.includes('deep-link')) ||
+      deep !== Boolean(config.plugins?.['deep-link']?.desktop?.schemes?.includes(scheme))) {
+    throw new Error('Tauri 深链接依赖 feature 或身份派生协议不一致');
+  }
+  return { status: 'structure-verified', member: member.name, platforms: facts['target-platforms'],
+    singleInstance: profile.single_instance, deepLink: profile.deep_link };
+}

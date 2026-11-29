@@ -1,0 +1,27 @@
+const RESTORE_URL: &str = "__URL__";
+
+/// 恢复协议只接受由当前应用身份派生的精确 URL。
+fn validate_restore_deep_link(url: &str) -> bool {
+    url == RESTORE_URL
+}
+
+/// 冷启动与运行中的协议事件共享同一验证和窗口恢复路径。
+fn configure_deep_links(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    use tauri_plugin_deep_link::DeepLinkExt;
+    if let Some(urls) = app.deep_link().get_current()? {
+        for url in urls {
+            if validate_restore_deep_link(url.as_str()) {
+                restore_main_window(app.handle());
+            }
+        }
+    }
+    let handle = app.handle().clone();
+    app.deep_link().on_open_url(move |event| {
+        for url in event.urls() {
+            if validate_restore_deep_link(url.as_str()) {
+                restore_main_window(&handle);
+            }
+        }
+    });
+    Ok(())
+}

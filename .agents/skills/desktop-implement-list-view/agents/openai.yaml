@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tauri Mantine 列表页"
+  short_description: "实现和验证 Tauri 桌面列表、数据表格、查询分页与状态恢复"
+  default_prompt: "使用 $desktop-implement-list-view 创建或审查一个 Tauri Mantine 列表页，核对桌面数据接线、稳定排序、分页、状态恢复和列设置。"

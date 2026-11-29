@@ -1,0 +1,14 @@
+---
+name: desktop-add-gui-adapter
+description: 维护当前 Tauri 项目的 Builder、前端、共享核心接线和运行时能力。
+---
+
+# Tauri 适配器
+
+读取当前项目的 Cargo workspace、实际 Tauri 应用及桌面 profile。原生插件在唯一 Builder 注册，IPC 走同一 invoke_handler，业务继续由共享核心负责。已启用的宿主能力在项目能力地图有对应入口。
+
+固定基础包括系统语言、窗口尺寸和位置恢复、系统对话框及已选的桌面界面。按项目实际的前端脚本验证首页与设置；按所选能力检查启用和关闭时的依赖、配置和运行行为。需要验证实际应用时使用当前宿主新构建的程序。
+
+使用项目能力地图中的 `ui.identity` 准备 Logo 和平台图标。在实际 Tauri 配置中复核 `bundle.icon`、页面的 Logo 路径和已启用托盘的图标引用。
+
+项目启用列表能力时，从本地能力地图打开 `tauri.list-view`，使用随附的 Mantine 样板实施桌面列表与表格。

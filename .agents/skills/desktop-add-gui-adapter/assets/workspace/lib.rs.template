@@ -1,0 +1,105 @@
+use serde::Serialize;
+use std::sync::Mutex;
+use tauri::{AppHandle, Manager};
+use tauri_plugin_window_state::StateFlags;
+
+struct Locale(Mutex<Option<String>>);
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AppMetadata {
+    application_name: String,
+    version: String,
+    initialized: bool,
+    product_definition_required: bool,
+}
+
+/// 从共享 core 和真实宿主元数据读取初始化状态。
+#[tauri::command]
+async fn get_app_metadata(app: AppHandle) -> AppMetadata {
+    let status = __CORE_CRATE__::scaffold_status().await;
+    let package = app.package_info();
+    AppMetadata {
+        application_name: package.name.clone(),
+        version: package.version.to_string(),
+        initialized: status.initialized,
+        product_definition_required: status.product_definition_required,
+    }
+}
+
+/// 将系统语言映射到应用实际提供的语言。
+fn normalize_locale(locale: Option<&str>) -> &'static str {
+    match locale.and_then(|value| value.split(['-', '_']).next()) {
+        Some(language) if language.eq_ignore_ascii_case("zh") => "zh",
+        _ => "en",
+    }
+}
+
+/// 优先返回当前会话已选择的界面语言。
+#[tauri::command]
+async fn get_system_locale(state: tauri::State<'_, Locale>) -> Result<String, String> {
+    let saved = state.0.lock().map_err(|_| "locale state unavailable")?;
+    if let Some(locale) = saved.as_ref() {
+        return Ok(locale.clone());
+    }
+    Ok(normalize_locale(tauri_plugin_os::locale().as_deref()).to_owned())
+}
+
+/// 同步当前会话中的原生与前端语言边界。
+#[tauri::command]
+async fn set_interface_language(
+    app: AppHandle,
+    state: tauri::State<'_, Locale>,
+    language: String,
+) -> Result<(), String> {
+    if !matches!(language.as_str(), "zh" | "en") {
+        return Err("unsupported language".into());
+    }
+    if let Some(window) = app.get_webview_window("main") {
+        let name = if language == "zh" { __NAME_ZH__ } else { __NAME_EN__ };
+        window.set_title(&format!("{name} v{}", app.package_info().version))
+            .map_err(|error| error.to_string())?;
+    }
+    *state.0.lock().map_err(|_| "locale state unavailable")? = Some(language);
+    Ok(())
+}
+
+__RESTORE__
+
+__DEEP_LINK__
+
+/// 稳定的插件次序与 IPC 入口由同一 Builder 管理。
+pub fn run() -> tauri::Result<()> {
+    tauri::Builder::default()
+        .manage(Locale(Mutex::new(None)))
+        __PLUGINS__
+        .plugin(tauri_plugin_os::init())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
+                .build(),
+        )
+        .plugin(tauri_plugin_dialog::init())
+        __SETUP__
+        .invoke_handler(tauri::generate_handler![
+            get_app_metadata,
+            get_system_locale,
+            set_interface_language
+        ])
+        .run(tauri::generate_context!())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn system_locale_normalizes_and_falls_back() {
+        assert_eq!(normalize_locale(Some("ZH-hant-TW")), "zh");
+        assert_eq!(normalize_locale(Some("en_US")), "en");
+        assert_eq!(normalize_locale(Some("de-DE")), "en");
+        assert_eq!(normalize_locale(None), "en");
+    }
+
+    __TESTS__
+}
