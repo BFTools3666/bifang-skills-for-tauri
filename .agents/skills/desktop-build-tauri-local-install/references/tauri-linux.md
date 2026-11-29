@@ -27,6 +27,8 @@ Tauri 2 把与主 `tauri.conf.json` 同目录的 `tauri.linux.conf.json` 合并�
 
 ## 宿主依赖
 
+新生成的 Debian 包将 `xdg-desktop-portal` 和 `zenity` 写入 `Depends`，分别用于文件选择和消息框。在原生桌面测试时还需安装与当前桌面匹配的门户后端，例如 `xdg-desktop-portal-gtk`。使用开发入口或直接运行 AppImage 时由运行宿主提供这些组件。
+
 构建需要 WebKitGTK 4.1 与 GTK3 的开发包。Debian/Ubuntu 上对应 Tauri 2 官方前置条件：`build-essential curl wget file libxdo-dev libssl-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev`（核对日期：2026-10-20，见 [Tauri 2 前置条件](https://v2.tauri.app/start/prerequisites/#linux)）。初始化后的构建不做例行预检：先运行真实命令，只有失败且诊断明确指向缺包时，才按当前发行版提供上述官方前置条件的安装指引并保持构建阻断；用实际缺少的 pkg-config 条目组织恢复。通用 POSIX helper 只恢复 Git、Rust、Node.js/npm 和 pnpm，不安装 WebKitGTK/GTK。用户自行完成系统包安装并告知继续后，复探原缺失的 pkg-config 库（如 `webkit2gtk-4.1`、`gtk+-3.0`），通过后只重试原失败命令一次，不以无关工具门禁通过代替系统库恢复。不得静默提权。
 
 ## 非 ASCII 产品名与 Debian 安装标识

@@ -102,7 +102,13 @@ export function initialize({ root, identity, options, plan, scaffoldIcon }) {
     app: { windows: [{ label: 'main', title: nameZh + ' v' + core.version, width: 1440, height: 900,
       minWidth: 960, minHeight: 640, center: true, preventOverflow: true }],
     security: { capabilities: ['main'], csp: "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'" } },
-    bundle: { active: true, icon: bundleIcons.map(name => 'icons/' + name) },
+    bundle: {
+      active: true,
+      icon: bundleIcons.map(name => 'icons/' + name),
+      ...(identity.targetPlatforms.includes('linux') ? {
+        linux: { deb: { depends: ['xdg-desktop-portal', 'zenity'] } },
+      } : {}),
+    },
     ...(deep ? { plugins: { 'deep-link': { desktop: { schemes: [scheme] } } } } : {}),
   };
   const files = new Map([

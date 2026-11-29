@@ -134,4 +134,4 @@ Tauri 2 和固定 React 前端技术栈是硬规则。替换它们必须记录�
 
 根 workspace 声明 `tauri = "~2.13.0"` 与 `tauri-build = "2.8.0"`，成员与 build-dependencies 继承。Tauri Rust core 和 JavaScript API 使用同一 major/minor，生成项目将 `@tauri-apps/api` 和 `@tauri-apps/cli` 限定在 2.13 系列。升级系列时同步检查 Rust 和 npm 的实际解析版本，再用现有锁文件复测构建。
 
-`tauri-plugin-dialog` 关闭默认 GTK 后端并启用官方 `xdg-portal` feature。Linux 的文件选择使用桌面门户，避免与 Tauri 2.13 已选的 GTK 绑定发生 Cargo 链接冲突。macOS 和 Windows 使用插件对应平台的原生实现。
+`tauri-plugin-dialog` 关闭默认 GTK 后端并启用官方 `xdg-portal` feature。Linux 的文件选择使用桌面门户，消息框使用 Zenity。Linux Debian 包声明两项运行依赖，桌面环境提供对应的门户后端。macOS 和 Windows 使用插件对应平台的原生实现。
