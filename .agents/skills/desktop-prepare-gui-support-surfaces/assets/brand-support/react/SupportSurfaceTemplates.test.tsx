@@ -350,10 +350,13 @@ describe("shared brand support templates", () => {
     expect(screen.getByTestId("navigation-label-overview")).toHaveTextContent(
       "一二三四五六七八九十",
     );
+    // 行高令牌是无单位倍数；jsdom 31 起计算样式会解析为像素，因此核对声明值。
+    expect(screen.getByTestId("navigation-label-overview").style.lineHeight).toBe(
+      String(APP_LAYOUT_TOKENS.sidebar.labelLineHeight),
+    );
     expect(screen.getByTestId("navigation-label-overview")).toHaveStyle({
       display: "block",
       fontSize: `${APP_LAYOUT_TOKENS.sidebar.labelFontSize}px`,
-      lineHeight: String(APP_LAYOUT_TOKENS.sidebar.labelLineHeight),
       marginInline: "auto",
       textAlign: "center",
       width: "100%",

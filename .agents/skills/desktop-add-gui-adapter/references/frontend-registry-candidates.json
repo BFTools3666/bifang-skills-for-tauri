@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-11-29",
+  "checkedOn": "2026-11-30",
   "constraints": {
     "rustMsrv": "1.100.0",
-    "node": ">=24.0.0",
+    "node": "^24.22.3 || >=26.0.0",
     "pnpm": ">=12.23.0"
   },
   "verificationBoundary": "Registry metadata and local dependency-admission tests do not establish all target-platform or final-artifact compatibility. Real downstream projects must retain their own verification.",
@@ -49,13 +49,13 @@
       "source": "https://registry.npmjs.org/%40mantine%2Fhooks/9.8.3"
     },
     "@tabler/icons-react": {
-      "version": "3.53.0",
+      "version": "3.54.0",
       "nodeEngine": null,
       "peerDependencies": {
         "react": ">= 16"
       },
       "conditional": false,
-      "source": "https://registry.npmjs.org/%40tabler%2Ficons-react/3.53.0"
+      "source": "https://registry.npmjs.org/%40tabler%2Ficons-react/3.54.0"
     },
     "@tanstack/react-query": {
       "version": "5.108.4",
@@ -78,7 +78,7 @@
       "source": "https://registry.npmjs.org/%40tanstack%2Freact-router/1.170.46"
     },
     "@tanstack/router-plugin": {
-      "version": "1.169.0",
+      "version": "1.170.0",
       "nodeEngine": "^20.19.0 || >=22.12.0",
       "peerDependencies": {
         "@rsbuild/core": ">=1.0.2 || ^2.0.0",
@@ -88,7 +88,7 @@
         "webpack": ">=5.92.0"
       },
       "conditional": false,
-      "source": "https://registry.npmjs.org/%40tanstack%2Frouter-plugin/1.169.0"
+      "source": "https://registry.npmjs.org/%40tanstack%2Frouter-plugin/1.170.0"
     },
     "@tauri-apps/api": {
       "version": "2.13.0",
@@ -121,14 +121,14 @@
       "source": "https://registry.npmjs.org/%40testing-library%2Fdom/10.4.2"
     },
     "@testing-library/jest-dom": {
-      "version": "7.0.1",
+      "version": "8.0.0",
       "nodeEngine": ">=22",
       "peerDependencies": {
         "@testing-library/dom": ">=10 <11",
-        "vitest": ">= 0.32"
+        "vitest": ">=5 <6"
       },
       "conditional": false,
-      "source": "https://registry.npmjs.org/%40testing-library%2Fjest-dom/7.0.1"
+      "source": "https://registry.npmjs.org/%40testing-library%2Fjest-dom/8.0.0"
     },
     "@testing-library/react": {
       "version": "16.3.3",
@@ -216,13 +216,13 @@
       "source": "https://registry.npmjs.org/jotai/3.0.2"
     },
     "jsdom": {
-      "version": "29.1.1",
-      "nodeEngine": "^20.19.0 || ^22.13.0 || >=24.0.0",
+      "version": "31.0.1",
+      "nodeEngine": "^22.22.2 || ^24.15.0 || >=26.0.0",
       "peerDependencies": {
-        "canvas": "^3.0.0"
+        "@napi-rs/canvas": "^1.0.13"
       },
       "conditional": false,
-      "source": "https://registry.npmjs.org/jsdom/29.1.1"
+      "source": "https://registry.npmjs.org/jsdom/31.0.1"
     },
     "prettier": {
       "version": "3.10.1",
@@ -315,24 +315,24 @@
       "source": "https://registry.npmjs.org/vite/8.4.0"
     },
     "vitest": {
-      "version": "4.1.12",
-      "nodeEngine": "^20.0.0 || ^22.0.0 || >=24.0.0",
+      "version": "5.1.2",
+      "nodeEngine": "^22.12.0 || ^24.0.0 || >=26.0.0",
       "peerDependencies": {
         "@edge-runtime/vm": "*",
         "@opentelemetry/api": "^1.9.0",
-        "@types/node": "^20.0.0 || ^22.0.0 || >=24.0.0",
-        "@vitest/browser-playwright": "4.1.12",
-        "@vitest/browser-preview": "4.1.12",
-        "@vitest/browser-webdriverio": "^4.1.11",
-        "@vitest/coverage-istanbul": "4.1.12",
-        "@vitest/coverage-v8": "4.1.12",
-        "@vitest/ui": "4.1.12",
+        "@types/node": "^22.0.0 || >=24.0.0",
+        "@vitest/browser-playwright": "5.1.2",
+        "@vitest/browser-preview": "5.1.2",
+        "@vitest/browser-webdriverio": "^5.0.0-beta.5 || >=5.0.0",
+        "@vitest/coverage-istanbul": "5.1.2",
+        "@vitest/coverage-v8": "5.1.2",
+        "@vitest/ui": "5.1.2",
         "happy-dom": "*",
         "jsdom": "*",
-        "vite": "^6.0.0 || ^7.0.0 || ^8.0.0"
+        "vite": "^6.4.0 || ^7.0.0 || ^8.0.0"
       },
       "conditional": false,
-      "source": "https://registry.npmjs.org/vitest/4.1.12"
+      "source": "https://registry.npmjs.org/vitest/5.1.2"
     }
   },
   "retainedCompatibleLines": [
@@ -342,29 +342,9 @@
       "reason": "typescript-eslint@8.74.0 requires TypeScript >=4.8.4 <6.1.0; declare >=6.0.3 <6.1.0 so normal resolution cannot select unsupported TypeScript 6.1 or 7, and keep the Chinese-comment AST checker on its tested compiler family"
     },
     {
-      "name": "vitest",
-      "version": "5.1.2",
-      "reason": "engines.node ^22.12.0 || ^24.0.0 || >=26.0.0 excludes Node.js 25.x"
-    },
-    {
-      "name": "@testing-library/jest-dom",
-      "version": "8.0.0",
-      "reason": "peerDependencies.vitest >=5 <6 is incompatible with retained Vitest 4.1.12"
-    },
-    {
-      "name": "jsdom",
-      "version": "31.0.1",
-      "reason": "engines.node ^22.22.2 || ^24.15.0 || >=26.0.0 excludes Node.js 24.0-24.14 and 25.x"
-    },
-    {
       "name": "@types/node",
       "version": "26.6.11",
       "reason": "keep latest 24.x types aligned with the declared minimum runtime/API line, instead of exposing Node26-only APIs"
-    },
-    {
-      "name": "@tanstack/router-plugin",
-      "version": "1.170.0",
-      "reason": "The stable release had not reached the active pnpm minimum release age at the time of frozen-install verification"
     }
   ]
 }

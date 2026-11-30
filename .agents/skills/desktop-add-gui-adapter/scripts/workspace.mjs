@@ -77,7 +77,7 @@ const dependencies = [
   'react', 'react-dom', '@mantine/core', '@mantine/hooks', '@tabler/icons-react', '@tanstack/react-router',
   '@tanstack/react-query', '@tauri-apps/api', '@tauri-apps/plugin-dialog', 'i18next', 'react-i18next',
 ];
-const devDependencies = ['@tauri-apps/cli', '@types/react', '@types/react-dom', '@vitejs/plugin-react', 'typescript', 'vite'];
+const devDependencies = ['@tauri-apps/cli', '@types/node', '@types/react', '@types/react-dom', '@vitejs/plugin-react', 'typescript', 'vite'];
 
 function packageManifest(name, version) {
   const { npm, constraints } = JSON.parse(fs.readFileSync(new URL('../references/frontend-registry-candidates.json', import.meta.url), 'utf8'));
