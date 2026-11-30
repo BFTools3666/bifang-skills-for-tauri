@@ -70,6 +70,7 @@
       "title": "Tauri 2 桌面适配器",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-adapter/SKILL.md",
+      "creationForm": "references/creation-form.json",
       "requires": [
         "tauri.rust-core",
         "ui.foundation",
@@ -87,10 +88,12 @@
       "projectEntry": true,
       "hooks": {
         "initialize": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs",
-        "check": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs"
+        "check": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs",
+        "detect": ".agents/skills/desktop-add-gui-adapter/scripts/detect-adoption.mjs"
       },
       "omitFromDownstream": [
         "assets/workspace",
+        "scripts/detect-adoption.mjs",
         "scripts/workspace.mjs"
       ],
       "downstreamSkill": "references/downstream.md"

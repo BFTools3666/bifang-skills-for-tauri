@@ -24,12 +24,20 @@ test('tauri_metadata_title_accepts_complete_inline_and_positional_formats', () =
   const raw = fixture.replace('format!("Sample Application v{version} QQ:2222980")', 'format!(r#"Sample Application v{version} QQ:2222980"#)')
     .replace('application_name: "Sample Application"', 'application_name: r#"Sample Application"#');
   assert.deepEqual(errorsFor(raw), []);
+  const customContact = fixture.replace('contact_channel: "QQ"', 'contact_channel: "Support"')
+    .replace('contact_value: "2222980"', 'contact_value: "Desk"')
+    .replace('QQ:2222980', 'Support:Desk');
+  assert.deepEqual(errorsFor(customContact), []);
+  const neutral = fixture.replace('contact_channel: "QQ"', 'contact_channel: ""')
+    .replace('contact_value: "2222980"', 'contact_value: ""')
+    .replace(' QQ:2222980', '');
+  assert.deepEqual(errorsFor(neutral), []);
 });
 
 test('tauri_metadata_title_rejects_missing_fields_wrong_order_and_stale_values', () => {
   for (const title of ['v{version} QQ:2222980', 'Sample Application QQ:2222980', 'Sample Application v{version}', 'QQ:2222980 v{version} Sample Application', 'Sample Application v{version} QQ:0000000', 'Other Application v{version} QQ:2222980', 'Sample Application vv{version} QQ:2222980']) {
     const source = fixture.replace('Sample Application v{version} QQ:2222980', title) + '\n// title: format!("Sample Application v{version} QQ:2222980")\n';
-    assert.match(errorsFor(source).join('\n'), /Tauri Title 必须为应用名称 v应用版本 QQ:2222980/, title);
+    assert.match(errorsFor(source).join('\n'), /Tauri Title 须使用应用名称、版本和已配置的联系人/, title);
   }
 });
 
@@ -38,7 +46,7 @@ test('tauri_metadata_title_rejects_wrong_positional_order_and_contact_fields', (
     fixture.replace('format!("Sample Application v{version} QQ:2222980")', 'format!("{} v{} QQ:2222980", version, "Sample Application")'),
     fixture.replace('contact_value: "2222980"', 'contact_value: "0000000"'),
     fixture.replace('contact_channel: "QQ"', 'contact_channel: "Email"'),
-  ]) assert.match(errorsFor(source).join('\n'), /Tauri Title 必须为应用名称 v应用版本 QQ:2222980/);
+  ]) assert.match(errorsFor(source).join('\n'), /Tauri Title 须使用应用名称、版本和已配置的联系人/);
 });
 
 /** 实际初始化结构门禁必须消费标题校验结果，不能只保留一个孤立 helper。 */
@@ -49,6 +57,6 @@ test('tauri_initialization_gate_rejects_an_incomplete_actual_metadata_title', ()
     const changed = source.replace('Sample Application v{version} QQ:2222980', 'v{version}');
     assert.notEqual(source, changed);
     fs.writeFileSync(file, changed);
-    assert.match(verifyGuiLifecycleContract(root, 'sample_gui').join('\n'), /Tauri Title 必须为应用名称 v应用版本 QQ:2222980/);
+    assert.match(verifyGuiLifecycleContract(root, 'sample_gui').join('\n'), /Tauri Title 须使用应用名称、版本和已配置的联系人/);
   });
 });

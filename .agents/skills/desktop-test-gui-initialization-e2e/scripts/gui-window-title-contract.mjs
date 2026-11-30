@@ -62,7 +62,10 @@ export function validateTauriMetadataTitle(commandSource, errors) {
       throw new Error('unsupported title field: ' + value);
     };
     const expectedName = resolve(name);
-    if (!expectedName.trim() || resolve(fields.get('version')) !== '<VERSION>' || resolve(fields.get('contact_channel')) !== 'QQ' || resolve(fields.get('contact_value')) !== '2222980') throw new Error('invalid authoritative title fields');
+    const channel = resolve(fields.get('contact_channel'));
+    const contact = resolve(fields.get('contact_value'));
+    if (!expectedName.trim() || resolve(fields.get('version')) !== '<VERSION>' ||
+        Boolean(channel.trim()) !== Boolean(contact.trim())) throw new Error('invalid authoritative title fields');
     const title = fields.get('title');
     if (!/^format!\s*\(/u.test(title ?? '')) throw new Error('title must use the authoritative fields in format!');
     const titleOpen = title.indexOf('(');
@@ -87,6 +90,7 @@ export function validateTauriMetadataTitle(commandSource, errors) {
       return resolve(expression);
     });
     if (/[{}]/u.test(format.replace(/\{[^{}]*\}/gu, '')) || positional.some((_, index) => !used.has(String(index))) || [...named.keys()].some(key => !used.has(key))) throw new Error('unsupported or unused title arguments');
-    if (output !== `${expectedName} v<VERSION> QQ:2222980`) throw new Error('wrong title fields or order');
-  } catch (error) { errors.push(`Tauri Title 必须为应用名称 v应用版本 QQ:2222980：${error.message}`); }
+    const expectedTitle = `${expectedName} v<VERSION>` + (channel.trim() ? ` ${channel}:${contact}` : '');
+    if (output !== expectedTitle) throw new Error('wrong title fields or order');
+  } catch (error) { errors.push(`Tauri Title 须使用应用名称、版本和已配置的联系人：${error.message}`); }
 }

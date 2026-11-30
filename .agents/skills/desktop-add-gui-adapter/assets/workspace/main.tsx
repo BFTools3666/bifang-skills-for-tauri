@@ -49,6 +49,7 @@ function Shell() {
       <AppShell.Navbar p={compact ? 'xs' : 'md'}>
         <Stack gap="sm" h="100%">
           <div className={compact ? 'brand brand-compact' : 'brand'}>
+            {identity.logoPath && <img className="brand-logo" src={identity.logoPath} alt="" width={40} height={40} />}
             <Text size={compact ? 'sm' : undefined} fw={700}>{title}</Text>
             <Text size="xs" c="dimmed">{shownVersion}</Text>
           </div>

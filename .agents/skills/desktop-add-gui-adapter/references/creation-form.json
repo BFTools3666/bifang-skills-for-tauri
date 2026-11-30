@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "title": "Tauri 桌面配置",
+  "targetPlatforms": {
+    "label": "目标平台",
+    "options": [
+      {
+        "value": "macos",
+        "label": "macOS"
+      },
+      {
+        "value": "windows",
+        "label": "Windows"
+      },
+      {
+        "value": "linux",
+        "label": "Linux"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "id": "desktopFeatures",
+      "label": "需要哪些可在初始化接通的桌面功能？",
+      "type": "capabilities",
+      "options": [
+        {
+          "value": "tauri.single-instance",
+          "label": "单实例与恢复窗口"
+        },
+        {
+          "value": "tauri.deep-link",
+          "label": "使用 URL Scheme 恢复窗口",
+          "when": {
+            "capabilities": [
+              "tauri.single-instance"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sidebarMode",
+      "label": "桌面侧栏模式",
+      "type": "choice",
+      "options": [
+        {
+          "value": "compact",
+          "label": "精简"
+        },
+        {
+          "value": "detailed",
+          "label": "详细"
+        }
+      ],
+      "default": "detailed"
+    }
+  ],
+  "questions": [
+    {
+      "id": "additionalDesktopFeatures",
+      "label": "是否需要系统托盘、系统通知、开机启动、关于页、赞助页或全局快捷键？这些功能由相应 Tauri Skill 在后续开发中接入。"
+    }
+  ]
+}

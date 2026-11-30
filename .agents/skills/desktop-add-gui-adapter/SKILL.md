@@ -5,7 +5,7 @@ description: 为 Windows、macOS 或 Linux 应用接入 Tauri 2 桌面宿主时�
 
 # 接入 Tauri 2 桌面适配器
 
-Harness 入口 `load --select tauri.adapter`。
+Harness 入口 `load --select tauri.adapter`。选中 Tauri 后用 `form add --select tauri.adapter` 查看目标平台、自动初始化选项和交给后续开发的桌面需求。
 
 读取 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md)、[Tauri 前端接线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/react-frontend-baseline.md) 和 [宿主基线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/gui-baseline.md)。界面按 [框架视觉标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/mantine-ui-guidelines.md) 实施。Linux 专属运行时问题再读 [Linux 宿主](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/linux-runtime.md)。已有应用沿用当前布局、核心 API、权威配置和已声明依赖。
 

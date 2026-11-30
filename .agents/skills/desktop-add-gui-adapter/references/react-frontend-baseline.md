@@ -11,7 +11,7 @@
 - 使用 TanStack Router（`@tanstack/react-router`）及其 Vite 插件建立文件路由和自动 route code splitting；`src/routeTree.gen.ts` 是唯一生成路由树，必须提交但禁止手改，并在 ESLint、Prettier 与中文注释门禁中按根相对路径精确排除。
 - 使用 TanStack Query（`@tanstack/react-query`）管理命令支撑及其他异步资源状态，包括请求生命周期、缓存和失效。
 - 使用 Jotai（`jotai`）管理确实需要跨组件共享的纯客户端状态。应用根 Provider/store 必须位于不会随 route unmount 重建的壳层；未命中 `tauri.list-view` 的普通页面把活动选项卡、查询/筛选、排序和分页在页面模块顶层建立稳定 atom，并在当前进程内跨路由保留，退出后由新 store 回到默认。命中 `tauri.list-view` 的列表页不把查询状态复制进 Jotai，而按其 URL/sessionStorage 例外恢复；详细侧栏折叠偏好仍使用独立设备级存储。
-- 使用 `i18next` 与 `react-i18next` 作为界面文案国际化事实标准；初始化已经交付真实侧栏与设置页，并可能交付关于/赞助页面，因此中性 GUI 脚手架也必须立即接入（见 ADR-20260806-001）。
+- 使用 `i18next` 与 `react-i18next` 作为界面文案国际化事实标准；初始化已经交付真实侧栏与设置页，并可能交付关于/赞助页面，因此中性 GUI 脚手架也必须立即接入。
 - 使用 ESLint + `typescript-eslint`、Prettier、Vitest、Testing Library、`jest-dom`、`user-event` 与 jsdom 形成固定静态和测试基线。
 
 实施适配器时为每个直接包声明满足实际 API、Node.js、Tauri WebView、平台和安全约束的最低兼容稳定范围。`dependencies`/`devDependencies` 使用带完整三段下界的 caret（例如 `^1.2.3`），或上游官方明确支持的兼容范围；禁止裸精确版本、`latest`、tag、通配符和无下界范围。确需因上游缺陷或互操作约束精确固定时，先记录硬规则例外与解除条件。
@@ -80,7 +80,7 @@
 - 前端代码使用窄而有类型的 Tauri 命令。它不包含业务规则、迁移、平台无关验证或第二套持久存储。
 - React event handler、Router loader、Query mutation 和 atom 只管理导航、请求生命周期或纯交互状态；它们不得编排多个命令来决定业务结果。需要条件、重试或状态决策的工作流必须由单个 core 用例通过窄 Tauri 命令暴露。
 - 普通页面会话 atom 只保存控件值，不接入 `atomWithStorage`、Web Storage、Tauri Store、文件/数据库或 URL，也不镜像 Query/core 数据；查询范围或页大小变化时 page=1，只有 Query 成功空页且 page>1 时回第 1 页。复用品牌包 `pageSessionState.ts`/`PageSessionState.test.ts` 作为普通页面基线。列表页必须改读 `tauri.list-view`：显式 URL 优先、完全无列表参数时才以 sessionStorage 恢复，行数据只归 TanStack Query，每页 key 完整，列配置独立 localStorage，成功越界回末页。
-- 在 Tauri 中打包本地前端资产。GUI 下游保留该 Skill 的品牌源资产，运行时只复制所选页面需要的资源；初始化固定建立 `/settings`，`/about` 与 `/sponsor` 按 profile 选择存在。侧栏展示值统一消费 `appDesignTokens.ts` 的 `APP_LAYOUT_TOKENS.sidebar`；compact 保持全宽居中竖排且不折叠，detailed 保持展开横排、收起图标与 Tooltip。产品功能项从顶部向下增长，底部按已选赞助、固定设置、已选关于生成。Mantine provider 使用 `defaultColorScheme="auto"`、显式 local-storage manager 和唯一 CSS variables resolver；设置页只提交语言和 `light`/`dark`/`auto`。选择 Sponsor 时按 manifest 原样复制完整媒体并适配亮暗主题；选择 About 时显示当前应用名/版本、作者、联系方式、免责声明、更新日志。未选页面不得有路由、导航入口或运行时资源。
+- 在 Tauri 中打包本地前端资产。品牌源资产由 Harness 提供，运行时只复制所选页面需要的资源；初始化固定建立 `/settings`，`/about` 与 `/sponsor` 按 profile 选择存在。侧栏展示值统一消费 `appDesignTokens.ts` 的 `APP_LAYOUT_TOKENS.sidebar`；compact 保持全宽居中竖排且不折叠，detailed 保持展开横排、收起图标与 Tooltip。产品功能项从顶部向下增长，底部按已选赞助、固定设置、已选关于生成。Mantine provider 使用 `defaultColorScheme="auto"`、显式 local-storage manager 和唯一 CSS variables resolver；设置页只提交语言和 `light`/`dark`/`auto`。选择 Sponsor 时按 manifest 原样复制完整媒体并适配亮暗主题；选择 About 时显示当前应用名/版本、作者、联系方式、免责声明、更新日志。未选页面不得有路由、导航入口或运行时资源。
 - 选择 About 时，`releaseNotesResource.ts` 只调用固定 `load_release_notes` Tauri 命令并把 IPC 值从 `unknown` 严格收窄；`AboutPageTemplate` 默认使用该加载器，弹窗提供 loading、失败与自身绑定的重试，不显示原始本机错误。页面的十版/十条裁剪只是防御性显示上限，不能替代 Rust、发布准备和构建资源门禁。未选择 About 时不得复制加载器、弹窗或相应测试；不得改用通用前端文件系统插件。
 - 应用启动时使用 Tauri `tauri-plugin-os` 的 `locale()` 探测系统语言初始化 `i18next`；缺少对应资源时回退英文。界面必须提供 Mantine 组件实现的可发现语言切换入口，切换后的选择通过 GUI 适配器的本地偏好存储持久化，不写入 core；选择系统托盘时，还需通知 Rust adapter 无需重启地刷新当前托盘菜单标签。
 - 翻译资源按功能域拆分文件并使用稳定的层级 key（如 `settings.language.label`），不得在组件中拼接原始中文/英文字符串；核心领域错误标识作为 key 的一部分由前端映射为当前语言文案，业务判断本身不得放入翻译资源或组件。初始化把品牌包的中英文 JSON 注册为 `brandSupport` namespace，仍复用唯一 i18next 实例和语言偏好；缺少对应系统语言资源时回退英文。
@@ -121,6 +121,6 @@
 
 `i18next`/`react-i18next` 同属固定技术栈，不参与“是否采用”的推荐；只有具体已支持语言列表、翻译文案内容和资源目录组织是项目特定选择。
 
-替换任何固定技术栈库都必须形成硬规则例外 ADR，其中包含未满足的约束、风险、范围、替代证据和恢复/迁移标准。
+确需替换技术栈库时，向 Harness 项目经理提供相关约束、风险、替代验证和迁移或恢复条件。
 
 更新已登记依赖时同时读取 [前端兼容边界](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/frontend-compatibility.md)。

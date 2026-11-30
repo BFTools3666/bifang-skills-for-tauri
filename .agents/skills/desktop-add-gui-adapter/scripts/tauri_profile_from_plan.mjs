@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const desktopCapabilities = {
+export const TAURI_DESKTOP_CAPABILITIES = Object.freeze({
   system_tray: 'tauri.system-tray',
   system_notification: 'tauri.system-notifications',
   autostart: 'tauri.autostart',
@@ -12,7 +12,7 @@ const desktopCapabilities = {
   single_instance: 'tauri.single-instance',
   deep_link: 'tauri.deep-link',
   global_shortcut: 'tauri.global-shortcut',
-};
+});
 
 export function profileFromPlan(plan, sidebarMode = 'detailed') {
   if (!plan || plan.schemaVersion !== 1 || plan.focus || !Array.isArray(plan.steps)) {
@@ -24,7 +24,7 @@ export function profileFromPlan(plan, sidebarMode = 'detailed') {
   if (active.has('tauri.deep-link') && !active.has('tauri.single-instance')) {
     throw new Error('Tauri 深链接需要单实例');
   }
-  const fields = Object.entries(desktopCapabilities).map(([field, capability]) =>
+  const fields = Object.entries(TAURI_DESKTOP_CAPABILITIES).map(([field, capability]) =>
     [field, active.has(capability) ? 'enabled' : 'disabled']);
   return Object.fromEntries([...fields, ['sidebar_mode', sidebarMode]]);
 }

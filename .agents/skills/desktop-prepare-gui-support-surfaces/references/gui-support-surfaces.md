@@ -2,30 +2,22 @@
 
 本参考用于把 GUI 固定本地支持基线、初始化选择、产品差异、core 语义、宿主机制和出站能力分开。动态标题、语言与三态主题设置、应用级亮暗主题及设置页固定存在；侧栏采用精简或详细模式，关于页与赞助页按 GUI 初始化专门问询选择存在。只有修改所选基线、增加界面或启用出站能力时才填写相应产品实例栏目。
 
-## 产品实例文档
+## 实施交接输入
 
-初始化不创建 `docs/GUI_SUPPORT_SURFACES.md`。产品修改固定本地基线、增加其他界面或启用出站能力时，才按需从 `assets/brand-support/GUI_SUPPORT_SURFACES.template.md` 创建，并至少记录：
-
-- 文档状态、确认来源和日期，以及关联的 Product Spec/应用资料；
-- 对默认标题、侧栏、设置页、关于页或赞助页的修改，以及新增支持界面的 `enabled`、目的、路由或宿主落点、内容/i18n 键、本地资源及来源、可访问名称、主题与键盘行为；
-- 标题差异及允许的动态占位符。默认公式固定为 `{applicationName} v{version} QQ:2222980`；展示名来自 `docs/GUI_APP_PROFILE.md`/Tauri 产品身份，版本来自当前打包元数据并在展示边界规范化为一个小写 `v`，联系人来自品牌 profile；
-- 每个远程能力的独立出站记录；
-- 未决字段、禁用原因、人工复核点和仍未验证的平台。
-
-模板根不得包含这份产品实例文档。新增自然日项目记忆仍遵守各自的事件触发规则，不能用本文件替代 Product Spec、ADR、Product Status 或 Verification。
+从 Harness 获取已确认的路由、功能选择和品牌资源。更改支持界面时交回实际路由、宿主挂载点、文案键、资源引用、键盘行为和测试证据。涉及出站行为时一并交回后述请求边界。
 
 ## 所有权矩阵
 
 | 事实或行为 | 所有者 |
 |---|---|
-| 展示名、应用标识、品牌与窗口基础资料 | `docs/GUI_APP_PROFILE.md` |
-| 固定标题、初始化选定的精简/详细 Logo→版本侧栏、无隐私/统计区块的语言与三态主题设置、应用级亮暗主题、所选关于页/赞助页及共享品牌资源 | GUI 初始化基线、`docs/GUI_APP_PROFILE.md` 与 Skill 的 `assets/brand-support/` |
-| 默认基线差异、额外支持界面与出站清单 | `docs/GUI_SUPPORT_SURFACES.md` |
+| 展示名、应用标识与品牌资料 | Harness 派发 |
+| 固定标题、初始化选定的精简/详细 Logo→版本侧栏、无隐私/统计区块的语言与三态主题设置、应用级亮暗主题、所选关于页/赞助页及共享品牌资源 | Tauri 运行时配置、`docs/GUI_APP_PROFILE.md` 与壳层模板 |
+| 默认基线差异、额外支持界面与出站范围 | Harness 确认的当前需求 |
 | 跨接口资格、值域、默认值、幂等与状态转换 | shared core |
 | 窗口、系统浏览器、原生通知、平台元数据、Tauri capability | GUI Rust adapter |
 | 路由、Mantine 展示、Query 生命周期、Jotai 纯交互状态 | React 前端 |
 | 语言与主题设备级偏好 | GUI adapter 本地偏好；主题由 Mantine color-scheme context 展示和切换，不进入 core |
-| 产品家族品牌联系人、赞助档位/价格/权益与媒体清单 | Skill 的 `assets/brand-support/`；修改需项目负责人重新确认 |
+| 品牌联系人、赞助档位、价格、权益与媒体清单 | Harness 派发的品牌 profile 与清单 |
 | 本地图片和静态说明 | GUI 打包资源；保留来源、内部复用批准、尺寸与 SHA-256 |
 | 权益、订单、支付、账户、发布渠道配置 | 新产品/安全范围；不得由支持界面隐式创建 |
 
@@ -54,13 +46,13 @@
 
 ### 侧栏、设置与关于/赞助入口
 
-- 默认标题公式固定为 `{applicationName} v{version} QQ:2222980`。展示名与版本必须来自权威 Tauri/打包元数据，展示边界先去除已有前缀再保证只有一个小写 `v`；联系字段固定来自 profile 的 `contacts.windowTitle`，原生标题与 `document.title` 必须一致，不得写死一次构建值。
+- 标题取当前展示名和打包版本，版本只显示一个小写 `v`。已确认的品牌 profile 可通过 `contacts.windowTitle` 提供联系后缀。原生标题与 `document.title` 保持一致。
 - 左侧菜单由 `sidebar_mode` 决定并只消费 [`docs/design_standards/tauri_sidebar.md`](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/tauri-sidebar.md)。侧栏展示值统一消费 `appDesignTokens.ts` 的 `APP_LAYOUT_TOKENS.sidebar`；compact 保持全宽居中竖排且不折叠，detailed 保持展开横排、收起图标与 Tooltip。detailed 状态由 AppShell 拥有并同步 `navbar.width`/`data-navbar-width`，身份区父级不得代理折叠。两种模式都使用 `@tabler/icons-react` 命名组件、保留可访问名称和清晰选中态；产品功能项从顶部向下增长，底部按已选赞助、固定设置、已选关于的视觉顺序生成。
 - `/settings` 是固定路由；`/about` 与 `/sponsor` 分别只在相应选择启用时存在并进入导航。设置页固定提供当前应用/版本、中英文和浅色/深色/跟随系统；系统通知与开机自启只在对应配置启用时增加默认关闭、异步失败可回滚的 Switch，禁用时运行时组件与翻译键缺席；不得包含隐私标题、统计同意或未配置占位。所有 GUI 保存发布专用 Tauri 合并配置，关于页继续通过固定 Rust 异步命令读取候选更新日志。
 - 所选关于页使用当前产品名称和版本；关于页提供本地更新日志，并展示作者 `about.studio`、profile 的 `contacts.support` 与三段免责声明。标语、许可、隐私或反馈动作仍由下游按真实事实注入；外部链接需独立批准、可识别、可键盘访问并通过系统浏览器打开。未选择关于页时，不得保留隐藏路由、导航入口或不可达运行时组件。
 - 页面交互事件绑定在实际拥有动作的按钮、链接、`Switch`、`Checkbox` 或菜单项，不由 Card、`Table.Tr`、`Table.Td` 等父级代理；父级有独立动作时只执行自己的语义并隔离冲突传播。表格中的 `Switch` 不得因点击行或单元格而切换。
 - 未命中 `tauri.list-view` 的普通页面使用共享 `pageSessionState.ts` 在应用根 Jotai store 中持有活动选项卡、查询/筛选、排序和分页，只在当前进程跨路由与关闭隐藏/单实例唤醒期间保留；退出默认，不写入存储/URL，也不镜像 Query/core 数据。查询范围或页大小变化时 page=1；成功空页且 page>1 时回第 1 页。列表页按 `tauri.list-view` 的 URL/session 查询恢复、Query-only 行数据、localStorage 列偏好和成功越界末页例外处理，不修改共享 helper。详细侧栏折叠仍是独立设备偏好。
-- 仅在选择赞助页时完整复制品牌包的 `media/sponsor/*`，包括当前未引用小图，并核对 manifest。固定三档价格/权益、品牌联系人与双支付码是产品家族事实；支付码需要本地化替代文本。未选择赞助页时运行时 bundle 不得包含 sponsor 媒体。若产生订单、付款确认或权益状态，停止使用纯展示路径并进入独立产品/支付范围。
+- 仅在选择赞助页时完整复制品牌包的 `media/sponsor/*`，包括当前未引用小图，并核对 manifest。档位、权益、联系人和支付码取自 Harness 派发的品牌资料；支付码需要本地化替代文本。未选择赞助页时运行时 bundle 不得包含 sponsor 媒体。若产生订单、付款确认或权益状态，停止使用纯展示路径并进入独立产品/支付范围。
 - GUI 初始化让 Mantine provider 默认跟随系统主题并同时保留亮色/暗色，分别定义页面背景、surface、主/次文字、边框与强调色；设置页允许浅色、深色、跟随系统并使用显式本地 manager 持久化。应用根和侧栏消费运行时有效主题；若选择 Sponsor，它还需切换背景叠层、surface 与对比色。初始化机器的当前主题不能删掉另一套呈现。
 - 本地视频必须具有来源/内部复用批准、controls、字幕、文字稿和可选 poster，禁止 autoplay 与远程追踪资源；当前品牌包没有视频二进制。
 
@@ -74,4 +66,4 @@
 - 出站：禁用或未同意时请求计数为零；方法、origin、路径、字段、重定向、响应大小、超时和重试超界均失败关闭。
 
 - 供应链：Rust/TypeScript 源码、配置样例、测试夹具、日志和生产 `dist` 不含秘密实值、开发地址或未批准 endpoint。
-- 品牌媒体：GUI Skill 内 12 个源文件均与 manifest 的 MIME、尺寸、字节数和 SHA-256 一致；选择赞助页的 GUI 应用包含完整 sponsor 媒体且支付二维码字节未经优化或重绘，未选择时运行时 bundle 不含 sponsor 媒体。
+- 品牌媒体：已选品牌源文件与 Harness 派发清单的 MIME、尺寸、字节数和 SHA-256 一致；选择赞助页的 GUI 应用包含完整 sponsor 媒体且支付二维码字节未经优化或重绘，未选择时运行时 bundle 不含 sponsor 媒体。

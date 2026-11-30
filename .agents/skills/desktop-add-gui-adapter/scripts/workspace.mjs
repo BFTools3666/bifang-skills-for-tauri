@@ -59,7 +59,7 @@ function memberManifest(projectId, plugins) {
   ].join('\n');
 }
 
-export async function initialize({ root, identity, options, plan, scaffoldIcon, skillResource }) {
+export async function initialize({ root, identity, options, plan, scaffoldIcon, skillResource, identityResources = {} }) {
   for (const key of Object.keys(options)) if (key !== 'sidebarMode') throw new Error('未知 Tauri 初始化参数：' + key);
   if (identity.targetPlatforms.some(platform => !['macos', 'windows', 'linux'].includes(platform))) {
     throw new Error('Tauri 初始化支持 macOS、Windows、Linux 目标');
@@ -71,6 +71,7 @@ export async function initialize({ root, identity, options, plan, scaffoldIcon, 
     !['single_instance', 'deep_link', 'sidebar_mode'].includes(field) && value === 'enabled');
   if (unsupported.length) throw new Error('需在创建前为这些选项补齐自动接线：' + unsupported.map(([field]) => field).join('、'));
   const { projectId, nameZh, nameEn } = identity;
+  const logoPath = identityResources.logo ? '/app-identity/logo.png' : undefined;
   const { facts, core } = (await sharedWorkspace(skillResource)).workspace(root);
   if (facts['project-id'] !== projectId || facts.interfaces.length) throw new Error('需要同名的 core-only 工作区');
   const gui = projectId + '_gui';
@@ -118,8 +119,8 @@ export async function initialize({ root, identity, options, plan, scaffoldIcon, 
     [gui + '/tsconfig.json', source('tsconfig.json')],
     [gui + '/src/main.tsx', source('main.tsx')],
     [gui + '/src/style.css', source('style.css')],
-    [gui + '/src/identity.ts', "export const identity: { nameZh: string; nameEn: string; sidebarMode: 'compact' | 'detailed' } = " +
-      json({ nameZh, nameEn, sidebarMode: profile.sidebar_mode }).trimEnd() + ';\n'],
+    [gui + '/src/identity.ts', "export const identity: { nameZh: string; nameEn: string; sidebarMode: 'compact' | 'detailed'; logoPath?: string } = " +
+      json({ nameZh, nameEn, sidebarMode: profile.sidebar_mode, logoPath }).trimEnd() + ';\n'],
     [member + '/Cargo.toml', memberManifest(projectId, selectedPlugins)],
     [member + '/build.rs', 'fn main() {\n    tauri_build::build();\n}\n'],
     [member + '/src/main.rs', '#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]\n\nfn main() -> tauri::Result<()> {\n    ' + gui + '::run()\n}\n'],
@@ -131,6 +132,7 @@ export async function initialize({ root, identity, options, plan, scaffoldIcon, 
       '\x60\x60\x60gui-initialization-config\n' + Object.entries(profile).map(([key, value]) => key + ': ' + value).join('\n') + '\n\x60\x60\x60\n'],
   ]);
   for (const name of bundleIcons) files.set(member + '/icons/' + name, scaffoldIcon(name));
+  if (logoPath) files.set(gui + '/public' + logoPath, identityResources.logo);
   for (const [relative, bytes] of files) {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -175,6 +177,15 @@ export async function check({ root, plan, skillResource }) {
       deep !== Boolean(config.plugins?.['deep-link']?.desktop?.schemes?.includes(scheme))) {
     throw new Error('Tauri 深链接依赖 feature 或身份派生协议不一致');
   }
+  const cwd = path.relative(root, path.dirname(native)).split(path.sep).join('/') || '.';
+  const manifest = path.join(root, cwd, 'package.json');
+  const scripts = fs.lstatSync(manifest, { throwIfNoEntry: false })?.isFile()
+    ? JSON.parse(fs.readFileSync(manifest, 'utf8')).scripts : undefined;
   return { status: 'structure-verified', member: member.name, platforms: facts['target-platforms'],
-    singleInstance: profile.single_instance, deepLink: profile.deep_link };
+    singleInstance: profile.single_instance, deepLink: profile.deep_link,
+    ...(typeof scripts?.tauri === 'string' && scripts.tauri.trim() ? { workspace: { technologies: ['Tauri', 'Rust', 'React', 'Vite'],
+      development: [{ id: 'tauri', cwd, command: 'pnpm', args: ['run', 'tauri', 'dev'] }],
+    } } : {}),
+    unit: { cwd: '.', command: 'cargo', args: ['test', '-p', core.name, '--lib'], reporter: 'cargo' },
+  };
 }

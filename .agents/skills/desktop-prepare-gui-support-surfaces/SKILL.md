@@ -11,4 +11,4 @@ description: 为 Tauri React 主壳层接入标题、侧栏、设置、主题和
 2. 主壳层提供设置、语言选择与三态主题。关于、赞助和宿主能力各按已选的 ID 与 profile 装配，沿用应用内稳定的路由与唯一主题、i18n 状态和菜单来源。关于、赞助用 [专项合同](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-prepare-gui-support-surfaces/references/about-and-sponsor-pages.md)，独立选项分别是 `tauri.about`、`tauri.sponsor`。
 3. 验证标题跟随权威版本，中英、明暗和侧栏模式完整，窄屏及键盘操作可用。检查关闭的页面没有残留路由、媒体或指令。
 
-只有项目需要维护自身支持内容、差异或已批准的出站操作时才使用 [项目支持资料模板](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-prepare-gui-support-surfaces/assets/brand-support/GUI_SUPPORT_SURFACES.template.md)。交回真实资源来源、挂载点与实际验证。
+向 Harness 交回实际路由、品牌资源来源、文案键、宿主挂载点、适用的出站约束和验证结果。
