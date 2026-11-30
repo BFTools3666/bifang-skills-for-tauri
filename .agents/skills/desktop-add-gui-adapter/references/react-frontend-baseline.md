@@ -100,7 +100,7 @@
 
 ## 配置、日志与产物
 
-- `development`、`test`、`release` 是统一逻辑 profile；只有真实下游需要前端公开配置时才建立对应受管配置。全部 Vite 前端变量都视为最终用户可读，禁止放入密钥、令牌、Cookie、密码或其他凭据。
+- `dev`、`test`、`beta`、`release` 是统一逻辑阶段（与 Harness `BIFANG_STAGE` 对齐，历史配置 `development` 对应 `dev`）；只有真实下游需要前端公开配置时才建立对应受管配置。全部 Vite 前端变量都视为最终用户可读，禁止放入密钥、令牌、Cookie、密码或其他凭据。
 - 已批准的前端配置必须经过类型和边界校验，汇总为只读/冻结的单一配置对象。组件、route、Query、atom 和业务模块不得直接散落读取 `import.meta.env`；没有真实配置项时不创建占位 BaseURL、超时或环境文件。
 - 产品源码不直接使用 `console.*`。真实需要前端日志时，使用稳定的 `level/scope/event/context` 结构、严格字段 allowlist 和脱敏；Tauri 下游优先通过窄命令把清理后的诊断事件汇入 Rust `tracing` 文件日志，不建立浏览器端第二套持久日志。
 - Release 前端构建必须拒绝 source map、开发/测试 endpoint、debug/info 哨兵、本机绝对路径、未脱敏秘密和未经批准的 `console.debug/info`。该静态扫描针对最终 `dist`，完成后才允许 Tauri 打包；它不替代日志行为测试、秘密扫描或真实产物验收。

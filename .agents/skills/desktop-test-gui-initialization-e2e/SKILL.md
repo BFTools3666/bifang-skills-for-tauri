@@ -7,7 +7,7 @@ description: 在含 GUI 的下游初始化提交前，按九项配置验证桌�
 
 在需要验证 Tauri 中性基线或等价桌面配置时使用。先完成与变化直接相关的非空测试。
 
-本 Skill 是 DESKTOP（Tauri）的初始化门禁。既有 GUI 缺失框架字段时兼容 Tauri。真实本机窗口检查通过且进程与隔离偏好已回收后，才允许创建基线。
+本 Skill 是 Tauri 桌面的专项初始化与本机运行验证入口（既有 GUI 缺失框架字段时兼容 Tauri）。按 Harness `workflow.stages` 规则：`dev` 阶段允许将真实本机窗口 E2E 标记为延后（`evidence: "deferred"`）先通过 `finalize` 创建基线；在用户显式要求提交完整初始化证据或进入 `beta`/`release` 选定 E2E 门禁时，须真实本机窗口检查通过且进程与隔离偏好已回收后方可放行。
 
 ## 前置条件
 

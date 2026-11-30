@@ -11,7 +11,8 @@ Tauri 2 桌面适配器、宿主插件、React 壳层、支持页与本地包。
 在 [bifang-harness](https://github.com/BFTools3666/bifang-harness) 检出目录执行。
 
 ```sh
-node scripts/harness.mjs packs sync
-node scripts/harness.mjs discover --pack tauri
-node scripts/harness.mjs load --select tauri.adapter
+node scripts/harness.mjs packs sync --pack tauri
+# 使用返回的 cache 路径作为 --cache-dir（查看全量地图时运行 packs sync）
+node scripts/harness.mjs discover --pack tauri --cache-dir "$pack_cache"
+node scripts/harness.mjs load --select tauri.adapter --cache-dir "$pack_cache"
 ```

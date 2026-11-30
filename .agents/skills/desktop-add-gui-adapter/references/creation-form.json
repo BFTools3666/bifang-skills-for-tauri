@@ -29,6 +29,9 @@
       "id": "desktopFeatures",
       "label": "需要哪些可在初始化接通的桌面功能？",
       "type": "capabilities",
+      "required": false,
+      "default": [],
+      "help": "可多选；其中 tauri.deep-link 需同时选择 tauri.single-instance。",
       "options": [
         {
           "value": "tauri.single-instance",

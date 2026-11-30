@@ -7,6 +7,21 @@ import { profileFromPlan } from './tauri_profile_from_plan.mjs';
 
 export { validateBackendOptions };
 
+export function validateOptions({ options = {}, plan, identity }) {
+  for (const key of Object.keys(options)) {
+    if (key !== 'sidebarMode' && !backendOptionKeys.includes(key)) throw new Error('未知 Tauri 初始化参数：' + key);
+  }
+  const backend = validateBackendOptions({ options, plan });
+  if (identity.targetPlatforms.some(platform => !['macos', 'windows', 'linux'].includes(platform))) {
+    throw new Error('Tauri 初始化支持 macOS、Windows、Linux 目标');
+  }
+  const profile = profileFromPlan(plan, options.sidebarMode);
+  const unsupported = Object.entries(profile).filter(([field, value]) =>
+    !['single_instance', 'deep_link', 'sidebar_mode'].includes(field) && value === 'enabled');
+  if (unsupported.length) throw new Error('需在创建前为这些选项补齐自动接线：' + unsupported.map(([field]) => field).join('、'));
+  return { ...backend, profile };
+}
+
 const source = relative => fs.readFileSync(new URL('../assets/workspace/' + relative, import.meta.url), 'utf8');
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const bundleIcons = ['32x32.png', 'icon.icns', 'icon.ico'];

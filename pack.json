@@ -9,9 +9,13 @@
   "capabilities": [
     {
       "id": "tauri.rust-core",
+      "keywords": ["Tauri Rust", "Cargo 工作区", "Core crate"],
       "title": "Tauri Rust 工作区与核心 crate",
       "phase": "prepare",
       "skill": ".agents/skills/bifang-tauri-rust-core/SKILL.md",
+      "conflicts": [
+        "nsh.rust-core"
+      ],
       "hooks": {
         "initialize": ".agents/skills/bifang-tauri-rust-core/scripts/workspace.mjs",
         "version": ".agents/skills/bifang-tauri-rust-core/scripts/workspace.mjs"
@@ -25,6 +29,7 @@
     },
     {
       "id": "tauri.file-operations",
+      "keywords": ["Tauri 文件读写", "原子写", "本地文件"],
       "title": "文件读写与数据保留",
       "phase": "implement",
       "skill": ".agents/skills/bifang-tauri-file-operations/SKILL.md",
@@ -35,6 +40,7 @@
     },
     {
       "id": "tauri.external-process",
+      "keywords": ["Tauri 外部进程", "子进程", "命令执行"],
       "title": "受限外部进程",
       "phase": "implement",
       "skill": ".agents/skills/bifang-tauri-external-process/SKILL.md",
@@ -45,6 +51,7 @@
     },
     {
       "id": "tauri.dependency-review",
+      "keywords": ["Tauri 依赖", "Cargo.lock", "插件准入"],
       "title": "Cargo 依赖与锁文件准入",
       "phase": "prepare",
       "skill": ".agents/skills/bifang-tauri-dependency-review/SKILL.md",
@@ -55,6 +62,7 @@
     },
     {
       "id": "tauri.core-review",
+      "keywords": ["Tauri 架构审查", "Core 边界", "IPC 审查"],
       "title": "Core 与适配器边界审查",
       "phase": "verify",
       "skill": ".agents/skills/bifang-tauri-core-review/SKILL.md",
@@ -85,7 +93,12 @@
         "tauri.support-surfaces",
         "tauri.package"
       ],
+      "conflicts": [
+        "nsh.adapter"
+      ],
       "projectEntry": true,
+      "memberSuffix": "tauri",
+      "workspaceLayout": "nested",
       "hooks": {
         "initialize": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs",
         "check": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs",
@@ -93,13 +106,17 @@
       },
       "omitFromDownstream": [
         "assets/workspace",
+        "references/downstream.md",
+        "scripts/backend.mjs",
         "scripts/detect-adoption.mjs",
+        "scripts/tauri_profile_from_plan.mjs",
         "scripts/workspace.mjs"
       ],
       "downstreamSkill": "references/downstream.md"
     },
     {
       "id": "tauri.system-locale",
+      "keywords": ["系统语言", "tauri-plugin-os", "locale"],
       "title": "系统语言探测",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-system-locale/SKILL.md",
@@ -109,6 +126,7 @@
     },
     {
       "id": "tauri.window-state",
+      "keywords": ["窗口状态", "窗口尺寸", "位置恢复"],
       "title": "窗口状态恢复",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-window-state/SKILL.md",
@@ -118,6 +136,7 @@
     },
     {
       "id": "tauri.dialog",
+      "keywords": ["文件对话框", "原生弹窗", "tauri-plugin-dialog"],
       "title": "系统对话框",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-dialog/SKILL.md",
@@ -127,6 +146,7 @@
     },
     {
       "id": "tauri.single-instance",
+      "keywords": ["单实例", "single-instance", "唤醒主窗口"],
       "title": "单实例与主窗口恢复",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-single-instance/SKILL.md",
@@ -136,6 +156,7 @@
     },
     {
       "id": "tauri.deep-link",
+      "keywords": ["深链接", "deep-link", "URL Scheme", "自定义协议"],
       "title": "恢复主窗口的深链接",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-deep-link/SKILL.md",
@@ -159,6 +180,7 @@
     },
     {
       "id": "tauri.system-notifications",
+      "keywords": ["系统通知", "桌面通知", "notification"],
       "title": "系统通知",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-system-notifications/SKILL.md",
@@ -168,6 +190,7 @@
     },
     {
       "id": "tauri.autostart",
+      "keywords": ["开机自启", "autostart", "登录启动"],
       "title": "开机自启",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-autostart/SKILL.md",
@@ -177,6 +200,7 @@
     },
     {
       "id": "tauri.global-shortcut",
+      "keywords": ["全局快捷键", "热键", "global-shortcut"],
       "title": "全局快捷键",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-global-shortcut/SKILL.md",
@@ -186,6 +210,7 @@
     },
     {
       "id": "tauri.support-surfaces",
+      "keywords": ["主壳层", "侧栏", "设置页", "主题切换"],
       "title": "标题、侧栏、设置与本地支持界面",
       "phase": "implement",
       "skill": ".agents/skills/desktop-prepare-gui-support-surfaces/SKILL.md",
@@ -196,6 +221,7 @@
     },
     {
       "id": "tauri.about",
+      "keywords": ["关于页", "版本信息", "离线更新日志"],
       "title": "关于页与离线更新日志",
       "phase": "implement",
       "skill": ".agents/skills/bifang-tauri-about/SKILL.md",
@@ -205,6 +231,7 @@
     },
     {
       "id": "tauri.sponsor",
+      "keywords": ["赞助页", "本地赞助", "支持作者"],
       "title": "本地赞助页与媒体",
       "phase": "implement",
       "skill": ".agents/skills/bifang-tauri-sponsor/SKILL.md",
@@ -214,6 +241,7 @@
     },
     {
       "id": "tauri.list-view",
+      "keywords": ["Tauri 列表页", "数据表格", "DataGrid", "Mantine", "分页"],
       "title": "Tauri Mantine 列表与表格",
       "phase": "implement",
       "skill": ".agents/skills/desktop-implement-list-view/SKILL.md",
@@ -223,6 +251,7 @@
     },
     {
       "id": "tauri.i18n",
+      "keywords": ["Tauri 国际化", "多语言", "托盘文案", "通知文案"],
       "title": "React 与 Rust 用户文案国际化",
       "phase": "implement",
       "skill": ".agents/skills/desktop-extract-i18n-strings/SKILL.md",
@@ -233,11 +262,15 @@
     },
     {
       "id": "tauri.verify",
+      "keywords": ["Tauri 验收", "桌面 E2E", "启动验证"],
       "title": "Tauri 桌面接线与真实启动验证",
       "phase": "verify",
       "skill": ".agents/skills/desktop-test-gui-initialization-e2e/SKILL.md",
       "requires": [
         "tauri.adapter"
+      ],
+      "omitFromDownstream": [
+        "scripts/gui-global-shortcut-contract.test-cases.mjs"
       ]
     },
     {
