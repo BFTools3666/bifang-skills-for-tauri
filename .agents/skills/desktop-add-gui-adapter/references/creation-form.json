@@ -18,6 +18,12 @@
       }
     ]
   },
+  "sharedFields": {
+    "backend": {
+      "stageAddresses": true
+    },
+    "sidebarMode": {}
+  },
   "fields": [
     {
       "id": "desktopFeatures",
@@ -38,28 +44,9 @@
           }
         }
       ]
-    },
-    {
-      "id": "sidebarMode",
-      "label": "桌面侧栏模式",
-      "type": "choice",
-      "options": [
-        {
-          "value": "compact",
-          "label": "精简"
-        },
-        {
-          "value": "detailed",
-          "label": "详细"
-        }
-      ],
-      "default": "detailed"
     }
   ],
-  "questions": [
-    {
-      "id": "additionalDesktopFeatures",
-      "label": "是否需要系统托盘、系统通知、开机启动、关于页、赞助页或全局快捷键？这些功能由相应 Tauri Skill 在后续开发中接入。"
-    }
+  "notes": [
+    "系统托盘、系统通知、开机启动、关于页、赞助页和全局快捷键可在后续开发中调用对应的 Tauri Skill 接入。"
   ]
 }

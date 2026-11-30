@@ -1,6 +1,6 @@
 # 关于页、赞助页与品牌媒体集成
 
-本参考适用于选择 Tauri 的项目。React、Rust 与打包样板位于本 Skill，品牌 profile、双语 JSON 和媒体由能力 `ui.brand-support` 提供。`assets/brand-support/` 提供 Tauri 实现样板。设置页与全局主题固定建立，关于页、赞助页、系统托盘、系统通知、开机自启、单实例、深链接、全局快捷键和侧栏模式则严格消费 GUI 初始化专门问询写入 `docs/GUI_APP_PROFILE.md` 的九项选择。system-locale、window-state 两项 Rust-only 基线与 dialog WebView 基线不询问且始终接入；dialog 只授予精确 `dialog:default`。
+本参考适用于选择 Tauri 的项目。React、Rust 与打包样板位于本 Skill，品牌 profile、双语 JSON 和媒体由能力 `ui.brand-support` 提供。`assets/brand-support/` 提供 Tauri 实现样板。设置页与全局主题固定建立，关于页、赞助页、系统托盘、系统通知、开机自启、单实例、深链接、全局快捷键和侧栏模式则从 GUI 初始化配置读取 `docs/GUI_APP_PROFILE.md` 的九项选择。system-locale、window-state 两项 Rust-only 基线与 dialog WebView 基线不询问且始终接入；dialog 只授予精确 `dialog:default`。
 
 ## 资产包内容
 

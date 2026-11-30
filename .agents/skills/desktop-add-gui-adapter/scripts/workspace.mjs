@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { sharedWorkspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
+import { backendOptionKeys, backendSecurity, validateBackendOptions } from './backend.mjs';
 import { profileFromPlan } from './tauri_profile_from_plan.mjs';
+
+export { validateBackendOptions };
 
 const source = relative => fs.readFileSync(new URL('../assets/workspace/' + relative, import.meta.url), 'utf8');
 const json = value => JSON.stringify(value, null, 2) + '\n';
@@ -60,7 +63,10 @@ function memberManifest(projectId, plugins) {
 }
 
 export async function initialize({ root, identity, options, plan, scaffoldIcon, skillResource, identityResources = {} }) {
-  for (const key of Object.keys(options)) if (key !== 'sidebarMode') throw new Error('未知 Tauri 初始化参数：' + key);
+  for (const key of Object.keys(options)) {
+    if (key !== 'sidebarMode' && !backendOptionKeys.includes(key)) throw new Error('未知 Tauri 初始化参数：' + key);
+  }
+  const { serverMode, baseUrls } = validateBackendOptions({ options, plan });
   if (identity.targetPlatforms.some(platform => !['macos', 'windows', 'linux'].includes(platform))) {
     throw new Error('Tauri 初始化支持 macOS、Windows、Linux 目标');
   }
@@ -102,7 +108,7 @@ export async function initialize({ root, identity, options, plan, scaffoldIcon, 
       devUrl: 'http://localhost:1420', frontendDist: '../dist' },
     app: { windows: [{ label: 'main', title: nameZh + ' v' + core.version, width: 1440, height: 900,
       minWidth: 960, minHeight: 640, center: true, preventOverflow: true }],
-    security: { capabilities: ['main'], csp: "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'" } },
+    security: { capabilities: ['main'], ...backendSecurity(baseUrls) } },
     bundle: {
       active: true,
       icon: bundleIcons.map(name => 'icons/' + name),
@@ -115,7 +121,7 @@ export async function initialize({ root, identity, options, plan, scaffoldIcon, 
   const files = new Map([
     [gui + '/package.json', packageManifest(gui, core.version)],
     [gui + '/index.html', source('index.html')],
-    [gui + '/vite.config.ts', source('vite.config.ts')],
+    [gui + '/vite.config.ts', source(serverMode === 'none' ? 'vite.config.ts' : 'vite-backend.config.ts')],
     [gui + '/tsconfig.json', source('tsconfig.json')],
     [gui + '/src/main.tsx', source('main.tsx')],
     [gui + '/src/style.css', source('style.css')],
@@ -131,6 +137,10 @@ export async function initialize({ root, identity, options, plan, scaffoldIcon, 
     ['docs/GUI_APP_PROFILE.md', '# ' + nameZh + ' 桌面配置\n\n' + nameEn + '\n\n' +
       '\x60\x60\x60gui-initialization-config\n' + Object.entries(profile).map(([key, value]) => key + ': ' + value).join('\n') + '\n\x60\x60\x60\n'],
   ]);
+  if (serverMode !== 'none') {
+    files.set(gui + '/backend.config.json', json(baseUrls));
+    files.set(gui + '/src/backend.ts', source('backend.ts'));
+  }
   for (const name of bundleIcons) files.set(member + '/icons/' + name, scaffoldIcon(name));
   if (logoPath) files.set(gui + '/public' + logoPath, identityResources.logo);
   for (const [relative, bytes] of files) {
@@ -139,7 +149,7 @@ export async function initialize({ root, identity, options, plan, scaffoldIcon, 
     fs.writeFileSync(file, bytes, { flag: 'wx' });
   }
   fs.writeFileSync(cargo, nextCargo);
-  return { member: gui, optional: { singleInstance: single, deepLink: deep } };
+  return { member: gui, serverMode, optional: { singleInstance: single, deepLink: deep } };
 }
 
 export async function check({ root, plan, skillResource }) {

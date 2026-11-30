@@ -5,7 +5,7 @@ description: 为 Windows、macOS 或 Linux 应用接入 Tauri 2 桌面宿主时�
 
 # 接入 Tauri 2 桌面适配器
 
-Harness 入口 `load --select tauri.adapter`。选中 Tauri 后用 `form add --select tauri.adapter` 查看目标平台、自动初始化选项和交给后续开发的桌面需求。
+用 Harness `load --select tauri.adapter` 加载适配器，从创建详细表单查看 Tauri 的目标平台和可自动初始化的功能。侧栏模式和后端配置由 Harness 表单按成员收集，接线读取 `adapterOptions.tauri`。
 
 读取 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md)、[Tauri 前端接线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/react-frontend-baseline.md) 和 [宿主基线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/gui-baseline.md)。界面按 [框架视觉标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/mantine-ui-guidelines.md) 实施。Linux 专属运行时问题再读 [Linux 宿主](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/linux-runtime.md)。已有应用沿用当前布局、核心 API、权威配置和已声明依赖。
 
@@ -20,5 +20,11 @@ Harness 入口 `load --select tauri.adapter`。选中 Tauri 后用 `form add --s
 4. Builder 插件顺序为启用时的 single-instance、启用时的 deep-link、固定 os、固定 window-state、固定 dialog、启用时的 notification（紧接 opener）、autostart、global-shortcut。托盘通过 `.setup(...)` 和 `.on_window_event(...)` 接线。单实例回调专注恢复窗口，深链接输入由对应 Skill 严格处理。每项插件注册一次。
 5. 读取 [Tauri 界面与支持](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-prepare-gui-support-surfaces/SKILL.md) 建立设置、语言、主题、侧栏及所选支持页。需要列表或数据表格时，选择 [`tauri.list-view`](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/SKILL.md)。初始化需要 macOS DMG 时可使用 [中性背景](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/assets/macos-dmg-background.png)，按 [基线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/gui-baseline.md) 设置尺寸和落点。
 6. 按本次计划验证启用和关闭行为。完成静态结构检查后，再按 `tauri.verify` 和当前实际宿主验证范围交付。有打包需求时进入 `tauri.package`。
+
+## 后端接线
+
+接入时，GUI 根的 `backend.config.json` 以 `dev`、`test`、`beta` 和 `release` 记录已确认的地址。Vite 按本次阶段注入对应地址。业务调用使用 `src/backend.ts` 的 `requestBackend`，在自己的接口层处理响应和认证。桌面调试从 `http://localhost:1420` 发出，服务器需要允许该 CORS 来源。交付后按实际 WebView 的来源配置服务端 CORS，并在目标宿主验收。
+
+在已有 Tauri 项目补接时，确认 API 合同和各阶段地址。沿用当前项目的公开配置入口。使用此初始化基线时，可参考 [Vite 接线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/assets/workspace/vite-backend.config.ts) 和 [请求边界](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/assets/workspace/backend.ts)，只在 `src-tauri/tauri.conf.json` 的对应 `connect-src` 追加已确认的来源，保留当前 IPC 策略。开发和测试来源写入 `devCsp`，Beta 和正式来源写入 `csp`。切换域名或端口时一并更新配置、CSP 与服务端 CORS。
 
 交回九字段配置来源、实际接线与回归结果。把包内协议关联、签名和实际安装结果归到对应验收证据。
