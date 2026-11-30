@@ -1,6 +1,9 @@
 import { TAURI_DESKTOP_CAPABILITIES } from './tauri_profile_from_plan.mjs';
 
-export function detect({ configPath, cargoFacts, files }) {
+export function detect({ technologies, configPaths, cargoFacts, files }) {
+  if (!technologies.has('Tauri')) return null;
+  const configPath = configPaths.tauri;
+  files.mark('Cargo.toml');
   const profile = files.readText('docs/GUI_APP_PROFILE.md');
   const block = profile?.match(/```gui-initialization-config[ \t]*\r?\n([\s\S]*?)\r?\n```/u)?.[1] ?? '';
   const selection = new Set(['tauri.adapter']);

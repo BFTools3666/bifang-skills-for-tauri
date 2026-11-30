@@ -2,16 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { sharedWorkspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
-import { backendOptionKeys, backendSecurity, validateBackendOptions } from './backend.mjs';
+import { backendSecurity } from './backend.mjs';
 import { profileFromPlan } from './tauri_profile_from_plan.mjs';
 
-export { validateBackendOptions };
+const tauriConfig = 'src-tauri/tauri.conf.json';
+const backendConfig = 'backend.config.json';
+const stages = ['dev', 'test', 'beta', 'release'];
 
 export function validateOptions({ options = {}, plan, identity }) {
   for (const key of Object.keys(options)) {
-    if (key !== 'sidebarMode' && !backendOptionKeys.includes(key)) throw new Error('未知 Tauri 初始化参数：' + key);
+    if (key !== 'sidebarMode') throw new Error('未知 Tauri 初始化参数：' + key);
   }
-  const backend = validateBackendOptions({ options, plan });
   if (identity.targetPlatforms.some(platform => !['macos', 'windows', 'linux'].includes(platform))) {
     throw new Error('Tauri 初始化支持 macOS、Windows、Linux 目标');
   }
@@ -19,7 +20,48 @@ export function validateOptions({ options = {}, plan, identity }) {
   const unsupported = Object.entries(profile).filter(([field, value]) =>
     !['single_instance', 'deep_link', 'sidebar_mode'].includes(field) && value === 'enabled');
   if (unsupported.length) throw new Error('需在创建前为这些选项补齐自动接线：' + unsupported.map(([field]) => field).join('、'));
-  return { ...backend, profile };
+  return { profile };
+}
+
+function guiDirectory(root) {
+  return fs.readdirSync(root, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.')).map(entry => entry.name).sort()
+    .find(name => fs.lstatSync(path.join(root, name, tauriConfig), { throwIfNoEntry: false })?.isFile());
+}
+
+/** 读取 GUI 成员已配置的各阶段服务地址，校验由 Harness 统一完成。 */
+export function inspectBackend({ root }) {
+  const gui = guiDirectory(root);
+  if (!gui) return null;
+  const file = path.join(root, gui, backendConfig);
+  const exists = fs.lstatSync(file, { throwIfNoEntry: false })?.isFile();
+  let data = null;
+  try {
+    data = exists ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  } catch {
+    data = null;
+  }
+  const baseUrls = {};
+  const sources = {};
+  for (const stage of stages) {
+    if (typeof data?.[stage] !== 'string' || !data[stage]) continue;
+    baseUrls[stage] = data[stage];
+    sources[stage] = gui + '/' + backendConfig;
+  }
+  return { connected: Boolean(exists), baseUrls, sources };
+}
+
+/** 按完整地址表生成 backend.config.json 并同步 CSP。 */
+export function renderBackend({ root, baseUrls }) {
+  const gui = guiDirectory(root);
+  if (!gui) throw new Error('Tauri 成员缺少 ' + tauriConfig);
+  const config = JSON.parse(fs.readFileSync(path.join(root, gui, tauriConfig), 'utf8'));
+  const { csp, devCsp, ...security } = config.app?.security ?? {};
+  config.app = { ...config.app, security: { ...security, ...backendSecurity(baseUrls) } };
+  return [
+    { path: gui + '/' + backendConfig, content: json(baseUrls) },
+    { path: gui + '/' + tauriConfig, content: json(config) },
+  ];
 }
 
 const source = relative => fs.readFileSync(new URL('../assets/workspace/' + relative, import.meta.url), 'utf8');
@@ -77,20 +119,11 @@ function memberManifest(projectId, plugins) {
   ].join('\n');
 }
 
-export async function initialize({ root, identity, options, plan, scaffoldIcon, skillResource, identityResources = {} }) {
-  for (const key of Object.keys(options)) {
-    if (key !== 'sidebarMode' && !backendOptionKeys.includes(key)) throw new Error('未知 Tauri 初始化参数：' + key);
-  }
-  const { serverMode, baseUrls } = validateBackendOptions({ options, plan });
-  if (identity.targetPlatforms.some(platform => !['macos', 'windows', 'linux'].includes(platform))) {
-    throw new Error('Tauri 初始化支持 macOS、Windows、Linux 目标');
-  }
-  const profile = profileFromPlan(plan, options.sidebarMode);
+export async function initialize({ root, identity, options, backend, plan, scaffoldIcon, skillResource, identityResources = {} }) {
+  const { profile } = validateOptions({ options, plan, identity });
+  const { serverMode, baseUrls } = backend;
   const single = profile.single_instance === 'enabled';
   const deep = profile.deep_link === 'enabled';
-  const unsupported = Object.entries(profile).filter(([field, value]) =>
-    !['single_instance', 'deep_link', 'sidebar_mode'].includes(field) && value === 'enabled');
-  if (unsupported.length) throw new Error('需在创建前为这些选项补齐自动接线：' + unsupported.map(([field]) => field).join('、'));
   const { projectId, nameZh, nameEn } = identity;
   const logoPath = identityResources.logo ? '/app-identity/logo.png' : undefined;
   const { facts, core } = (await sharedWorkspace(skillResource)).workspace(root);
@@ -206,11 +239,12 @@ export async function check({ root, plan, skillResource }) {
   const manifest = path.join(root, cwd, 'package.json');
   const scripts = fs.lstatSync(manifest, { throwIfNoEntry: false })?.isFile()
     ? JSON.parse(fs.readFileSync(manifest, 'utf8')).scripts : undefined;
-  return { status: 'structure-verified', member: member.name, platforms: facts['target-platforms'],
+  return { status: 'structure-verified', member: member.name, platforms: facts['target-platforms'], packageManager: 'pnpm',
     singleInstance: profile.single_instance, deepLink: profile.deep_link,
     ...(typeof scripts?.tauri === 'string' && scripts.tauri.trim() ? { workspace: { technologies: ['Tauri', 'Rust', 'React', 'Vite'],
       development: [{ id: 'tauri', cwd, command: 'pnpm', args: ['run', 'tauri', 'dev'] }],
     } } : {}),
+    rustCore: facts['project-id'] + '_core',
     unit: { cwd: '.', command: 'cargo', args: ['test', '-p', core.name, '--lib'], reporter: 'cargo' },
   };
 }

@@ -96,13 +96,20 @@
       "conflicts": [
         "nsh.adapter"
       ],
+      "supersedes": [
+        "react-web.adapter",
+        "plasmo-extension.adapter"
+      ],
       "projectEntry": true,
       "memberSuffix": "tauri",
       "workspaceLayout": "nested",
+      "memberProjectId": true,
       "hooks": {
         "initialize": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs",
         "check": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs",
-        "detect": ".agents/skills/desktop-add-gui-adapter/scripts/detect-adoption.mjs"
+        "detect": ".agents/skills/desktop-add-gui-adapter/scripts/detect-adoption.mjs",
+        "inspectBackend": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs",
+        "renderBackend": ".agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs"
       },
       "omitFromDownstream": [
         "assets/workspace",

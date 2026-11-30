@@ -4,50 +4,36 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { initialize, validateBackendOptions } from '../.agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs';
+import { initialize, inspectBackend, renderBackend, validateOptions } from '../.agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs';
 
 const plan = { schemaVersion: 1, steps: [{ id: 'tauri.adapter' }] };
-const combined = { ...plan, steps: [...plan.steps, { id: 'go-server.adapter' }] };
+const identity = { projectId: 'fixture', nameZh: '接线夹具', nameEn: 'Backend Fixture', targetPlatforms: ['macos'] };
 
-test('requires an explicit opt-in and validates the selected backend addresses', () => {
-  assert.deepEqual(validateBackendOptions({ plan: combined }), { serverMode: 'none', baseUrls: {} });
-  assert.deepEqual(validateBackendOptions({ plan: combined, options: { serverMode: 'create' } }),
-    { serverMode: 'create', baseUrls: { dev: 'http://127.0.0.1:8080' } });
-  assert.throws(() => validateBackendOptions({ plan, options: { serverMode: 'create' } }), /go-server\.adapter/u);
-  assert.throws(() => validateBackendOptions({ plan, options: { serverMode: 'existing' } }), /devBaseUrl/u);
-  assert.throws(() => validateBackendOptions({ plan, options: { devBaseUrl: 'http://localhost:8080' } }), /serverMode=none/u);
-  for (const devBaseUrl of ['https://token@server.test', 'http:server.test', 'https://server.test;script-src', 'https://server.test/?key=secret']) {
-    assert.throws(() => validateBackendOptions({ plan, options: { serverMode: 'existing', devBaseUrl } }), /devBaseUrl/u);
-  }
-  assert.throws(() => validateBackendOptions({ plan, options: {
-    serverMode: 'existing', devBaseUrl: 'https://dev.example.test', releaseBaseUrl: 'http://not-secure.example.test',
-  } }), /releaseBaseUrl.*HTTPS/u);
+test('backend fields arrive normalized from Harness and are not accepted as adapter options', () => {
+  assert.throws(() => validateOptions({ plan, identity, options: { serverMode: 'create' } }), /未知 Tauri 初始化参数/u);
+  assert.throws(() => validateOptions({ plan, identity, options: { devBaseUrl: 'http://localhost:8080' } }), /未知 Tauri 初始化参数/u);
 });
 
 test('generates the frontend client and adds only applicable origins for connected projects', async t => {
   const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'bifang-tauri-backend-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const projectId = 'fixture';
-  const identity = { projectId, nameZh: '接线夹具', nameEn: 'Backend Fixture', targetPlatforms: ['macos'] };
   const shared = path.join(scratch, 'core.mjs');
   fs.writeFileSync(shared, 'export function workspace() { return ' +
     JSON.stringify({ facts: { 'project-id': projectId, interfaces: [] }, core: { version: '0.1.0' } }) + '; }\n');
   const plain = 'ipc: http://ipc.localhost';
   const cases = [
-    { options: {}, serverMode: 'none' },
-    { options: { serverMode: 'create' }, serverMode: 'create', dev: 'http://127.0.0.1:8080' },
-    {
-      options: { serverMode: 'existing', devBaseUrl: 'https://development.example.test/v1/',
-        releaseBaseUrl: 'https://api.example.test/api' },
-      serverMode: 'existing', dev: 'https://development.example.test/v1', release: 'https://api.example.test/api',
-    },
+    { serverMode: 'none' },
+    { serverMode: 'create', dev: 'http://127.0.0.1:8080' },
+    { serverMode: 'existing', dev: 'https://development.example.test/v1', release: 'https://api.example.test/api' },
   ];
-  for (const { options, serverMode, dev, release } of cases) {
+  for (const { serverMode, dev, release } of cases) {
+    const backend = { serverMode, baseUrls: { ...(dev ? { dev } : {}), ...(release ? { release } : {}) } };
     const root = path.join(scratch, serverMode);
     fs.mkdirSync(root);
     fs.writeFileSync(path.join(root, 'Cargo.toml'), '[workspace]\nmembers = ["fixture_core"]\ninterfaces = []\n[workspace.dependencies]\n');
     const result = await initialize({
-      root, identity, options, plan: combined,
+      root, identity, options: {}, backend, plan,
       scaffoldIcon: () => Buffer.from('fixture icon'), skillResource: () => pathToFileURL(shared),
     });
     assert.equal(result.serverMode, serverMode);
@@ -68,5 +54,12 @@ test('generates the frontend client and adds only applicable origins for connect
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(gui, 'backend.config.json'), 'utf8')),
       { dev, ...(release ? { release } : {}) });
     assert.match(fs.readFileSync(path.join(gui, 'vite.config.ts'), 'utf8'), /BIFANG_STAGE/u);
+    const inspected = inspectBackend({ root });
+    assert.deepEqual(inspected, { connected: true, baseUrls: backend.baseUrls,
+      sources: Object.fromEntries(Object.keys(backend.baseUrls).map(stage => [stage, result.member + '/backend.config.json'])) });
+    const beta = 'https://beta.example.test';
+    const [backendFile, configFile] = renderBackend({ root, baseUrls: { ...backend.baseUrls, beta } });
+    assert.deepEqual(JSON.parse(backendFile.content), { ...backend.baseUrls, beta });
+    assert.ok(JSON.parse(configFile.content).app.security.csp.includes(new URL(beta).origin));
   }
 });
