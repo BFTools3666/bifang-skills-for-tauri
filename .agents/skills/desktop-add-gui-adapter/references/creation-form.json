@@ -19,9 +19,7 @@
     ]
   },
   "sharedFields": {
-    "backend": {
-      "stageAddresses": true
-    },
+    "backend": {},
     "sidebarMode": {}
   },
   "fields": [
