@@ -18,8 +18,8 @@
     {
       "value": "linux",
       "label": "Linux deb / AppImage 试包",
-      "workflow": "project",
-      "guidance": "在原生 Linux GNU 宿主按包内试包指南生成并检查适用格式。"
+      "workflow": "ship",
+      "guidance": "Harness 在同架构 Linux GNU 宿主构建并收集未签名 deb 和 AppImage 用于本地试装，制品用途为 local-install-test。"
     }
   ],
   "confirmations": [

@@ -1,7 +1,7 @@
 const baseCsp = "default-src 'self'; connect-src ipc: http://ipc.localhost";
 const styleCsp = "; style-src 'self' 'unsafe-inline'";
 
-function contentSecurityPolicy(...addresses) {
+export function contentSecurityPolicy(...addresses) {
   const origins = new Set(addresses.filter(Boolean).map(address => new URL(address).origin));
   return [baseCsp, ...origins].join(' ') + styleCsp;
 }

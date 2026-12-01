@@ -17,6 +17,14 @@ const DEBIAN_PACKAGE_NAME = /^[a-z0-9][a-z0-9+.-]+$/;
 const DEBIAN_ARCHITECTURES = { arm64: "arm64", x64: "amd64" };
 const RUST_ARCHITECTURES = { arm64: "aarch64", x64: "x86_64" };
 
+export function nativeLinuxTriple(rustc, arch = process.arch) {
+  const host = /^host: (\S+)$/mu.exec(rustc)?.[1];
+  if (!host?.startsWith(`${RUST_ARCHITECTURES[arch]}-`) || !/^(aarch64|x86_64)(?:-[a-z0-9_]+)?-linux-gnu$/u.test(host)) {
+    throw new Error("rustc host must match the native Linux GNU architecture");
+  }
+  return host;
+}
+
 /** 依据 Cargo 输出根和显式宿主 triple 核对本次构建报告的 deb 路径。 */
 export function nativeDebPaths(targetDirectory, host, input) {
   if (!/^(aarch64|x86_64)(?:-[a-z0-9_]+)?-linux-gnu$/u.test(host)) throw new Error("Linux GNU native Cargo target required");
@@ -125,8 +133,7 @@ async function resolveDebBuild(projectRoot, cargoManifest, input, signal, { run,
   const { policy } = assertDependencyLocks(projectRoot, { rustTestManifests: [path.relative(projectRoot, manifest)] });
   const cwd = path.dirname(manifest);
   const { stdout: rustc } = await run("rustc", ["-vV"], { cwd, signal });
-  const host = /^host: (\S+)$/mu.exec(rustc)?.[1];
-  if (!host?.startsWith(`${RUST_ARCHITECTURES[process.arch]}-`)) throw new Error("rustc host must match the native Linux architecture");
+  const host = nativeLinuxTriple(rustc);
   const targetDirectory = resolveTarget({ projectRoot, manifestPath: manifest, locked: policy === "tracked" });
   return nativeDebPaths(targetDirectory, host, input);
 }
@@ -136,11 +143,13 @@ async function resolveDebBuild(projectRoot, cargoManifest, input, signal, { run,
  * 全局 Cargo 目标目录下的 `local-install-linux/artifacts/`，同时写出 `.sha256` 与 `.inspection.json` 侧车。
  */
 export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.toml", packageName, input,
-  requireDepends = [], signal = null, rustSkills }, {
+  requireDepends = [], signal = null, rustSkills, keepValidName = false }, {
   run = runOwnedCommand, resolveTarget,
 } = {}) {
   if (process.platform !== "linux") throw new Error("Linux native host required");
-  if (!isDebianPackageName(packageName)) throw new Error("package name must follow Debian package name syntax");
+  if ((!keepValidName || packageName !== undefined) && !isDebianPackageName(packageName)) {
+    throw new Error("package name must follow Debian package name syntax");
+  }
   const architecture = DEBIAN_ARCHITECTURES[process.arch];
   if (!architecture) throw new Error("unsupported native architecture");
   projectRoot = ordinaryDirectory(projectRoot);
@@ -170,6 +179,12 @@ export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.to
     }
     const missing = missingDepends(originalControl, requireDepends);
     if (missing.length > 0) throw new Error(`required runtime dependencies missing: ${missing.join(", ")}`);
+    const originalPackage = controlField(originalControl, "Package");
+    if (keepValidName && isDebianPackageName(originalPackage) && (packageName === undefined || packageName === originalPackage)) {
+      if (sha256File(source) !== sourceDigest) throw new Error("original deb changed during inspection");
+      return { output: source };
+    }
+    if (!packageName) throw new Error("在 Cargo 的 workspace.metadata.agent-first-harness 中配置已确认的 debian-package-name 后重试");
     const controlFiles = fs.readdirSync(path.join(unpacked, "DEBIAN")).sort();
     if (controlFiles.some((name) => !fs.lstatSync(path.join(unpacked, "DEBIAN", name)).isFile())) {
       throw new Error("control entries must be regular files");
@@ -198,7 +213,7 @@ export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.to
     const filename = `${packageName}-v${version}-linux-${process.arch}-local.deb`;
     return publishDebCollection(outputRoot, temporary, filename, {
       artifactPurpose: "local-install-test", releaseCandidate: false, signingStatus: "unsigned",
-      original: source, originalSha256: sourceDigest, originalPackage: controlField(originalControl, "Package"),
+      original: source, originalSha256: sourceDigest, originalPackage,
       packageName, version, architecture, payloadUnchanged: true,
     });
   });

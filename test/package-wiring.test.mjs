@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { collectArtifacts, packageTargets, ship } from '../.agents/skills/desktop-build-tauri-local-install/scripts/release.mjs';
+import { publishDebCollection } from '../.agents/skills/desktop-build-tauri-local-install/scripts/tauri_deb_artifacts.mjs';
 
 function temporary(t) {
   const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'bifang-tauri-package-'));
@@ -28,7 +29,7 @@ test('lists only the platforms declared by the Tauri workspace', t => {
 });
 
 test('uses a Windows-safe relative overlay and the actual Cargo member for target configuration', async t => {
-  const target = { darwin: 'macos', win32: 'windows' }[process.platform];
+  const target = { darwin: 'macos', win32: 'windows', linux: 'linux' }[process.platform];
   if (!target) return t.skip('requires a Tauri release host');
   const scratch = temporary(t);
   const root = path.join(scratch, 'project with spaces');
@@ -42,13 +43,27 @@ test('uses a Windows-safe relative overlay and the actual Cargo member for targe
   const artifactRoot = path.join(scratch, 'cargo output');
   const module = write(scratch, 'resources.mjs',
     `export function workspace() { return ${JSON.stringify(workspace)}; }\n` +
+    'export function assertDependencyLocks() { return { policy: "tracked" }; }\n' +
     'export function resolveCargoDeviceTarget({projectRoot, manifestPath}) {\n' +
     `  if (projectRoot !== ${JSON.stringify(root)} || manifestPath !== ${JSON.stringify(manifest)}) throw Error('wrong Cargo member');\n` +
     `  return ${JSON.stringify(artifactRoot)};\n}\n`);
   const route = await ship({ root, target, skillResource: () => pathToFileURL(module) });
+  const request = { root, target, stage: 'test', skillResource: () => pathToFileURL(module) };
+  write(root, 'sample_gui/backend.config.json', '{}');
+  await assert.rejects(ship(request), /tauri.test.conf.json/u);
+  write(root, native + '/tauri.test.conf.json', '{}');
+  const testRoute = await ship(request);
+  assert.deepEqual(testRoute.args.slice(5, 9), ['--config', 'src-tauri/tauri.release.conf.json', '--config', 'src-tauri/tauri.test.conf.json']);
   assert.equal(route.artifactRoot, artifactRoot);
-  assert.equal(route.args.at(-1), 'src-tauri/tauri.release.conf.json');
-  assert.ok(route.args.every(arg => /^[a-z0-9_:@=./-]+$/iu.test(arg)));
+  assert.equal(route.args[route.args.indexOf('--config') + 1], 'src-tauri/tauri.release.conf.json');
+  if (target === 'linux') {
+    assert.deepEqual(route.args.slice(-6), ['--ci', '--no-sign', '--target', route.triple, '--', '--locked']);
+    assert.ok(route.args.includes('deb,appimage'));
+    assert.equal(route.releaseCandidate, false);
+    assert.equal(route.artifactPurpose, 'local-install-test');
+  } else {
+    assert.ok(route.args.every(arg => /^[a-z0-9_:@=./-]+$/iu.test(arg)));
+  }
 });
 
 test('collects the final installer using the bundle report, including paths with spaces', t => {
@@ -69,4 +84,36 @@ test('collects the final installer using the bundle report, including paths with
   const outside = write(scratch, 'other/release/bundle/dmg/Other.dmg', 'other DMG');
   assert.throws(() => collectArtifacts({ route: { target: 'macos', artifactRoot }, stdout: '',
     stderr: `Finished 1 bundle at:\n        ${outside}\n` }), /不在本次 Cargo 输出目录/u);
+});
+
+test('requires both Linux bundle formats from the selected native triple', t => {
+  const artifactRoot = temporary(t);
+  const triple = 'x86_64-unknown-linux-gnu';
+  const route = { target: 'linux', artifactRoot, triple };
+  const deb = write(artifactRoot, triple + '/release/bundle/deb/example.deb', 'package');
+  const image = write(artifactRoot, 'aarch64-unknown-linux-gnu/release/bundle/appimage/example.AppImage', 'image');
+  const collect = (...paths) => collectArtifacts({ route, stderr: '', stdout:
+    'Finished ' + paths.length + ' bundles at:\n' + paths.map(file => '        ' + file + ' (7 B)').join('\n') + '\n' });
+  assert.throws(() => collect(deb), /未报告本次构建的 appimage/u);
+  assert.throws(() => collect(image), /未报告本次构建的 deb/u);
+  assert.throws(() => collect(deb, image), /不在本次 Cargo 输出目录/u);
+});
+
+test('delivers the proof sidecars only for a normalized deb from this build', async t => {
+  const artifactRoot = temporary(t);
+  const triple = 'x86_64-unknown-linux-gnu';
+  const route = { target: 'linux', artifactRoot, triple };
+  const deb = write(artifactRoot, triple + '/release/bundle/deb/example.deb', 'original');
+  const image = write(artifactRoot, triple + '/release/bundle/appimage/example.AppImage', 'image');
+  const build = { route, stdout: '', stderr: 'Finished 2 bundles at:\n        ' + deb + '\n        ' + image + '\n' };
+  write(artifactRoot, path.relative(artifactRoot, deb) + '.sha256', 'stale');
+  assert.deepEqual(await collectArtifacts(build, ({ input }) => ({ output: input })), [deb, image]);
+  const corrected = write(artifactRoot, 'corrected.deb', 'corrected');
+  const published = publishDebCollection(path.join(artifactRoot, 'linux-local'), corrected, 'example.deb', {});
+  const files = await collectArtifacts(build, ({ input }) => {
+    assert.equal(input, deb);
+    return published;
+  });
+  assert.deepEqual(files, [published.output, published.output + '.sha256', published.output + '.inspection.json', image]);
+  assert.ok(files.every(file => fs.lstatSync(file).isFile()));
 });

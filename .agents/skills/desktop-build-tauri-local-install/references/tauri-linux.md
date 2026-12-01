@@ -6,7 +6,7 @@
 
 - 原生 Linux GNU 宿主，只构建与宿主同架构的 x64 或 ARM64；不交叉编译、不在 macOS/Windows 上生成 Linux 包。
 - 格式为未签名 `.deb` 与 AppImage。RPM、Flatpak、Snap 与 musl 未接入。
-- 本地试包标注 `local-install-test`，不进入 `release/`、不读写发布日志，也不改变正式候选中 Linux 的 `Unverified` 状态。
+- 由 Harness `build` 从已选标签执行本地试包并归档两种格式，清单保留 `local-install-test`、未签名及试装用途。正式候选的原生安装和运行验收仍需独立证据。
 
 ## 平台配置
 
@@ -53,9 +53,11 @@ AppImage 不受 Debian 包名约束，直接使用 Tauri 输出。
 - helper 面向本机本次可信 Tauri 输出，不是任意下载包的安全沙箱。文件 hash 使用固定 1 MiB 缓冲，控制/inspection 文本仍按本机可信数据读取，payload 记录数组仍随文件数增长，不宣称整次操作固定内存。每次 `dpkg-deb` 采用独立 owned POSIX 组，限制五分钟及 stdout+stderr 合计 16 MiB，超时、输出溢出、失败和 CLI SIGINT/SIGTERM 先终止本组并有界确认收尾；leader 退出后仍有后代同样失败并回收。权限未知不能当组消失或恢复信号资格，清理无法证实明确失败，不扩大到 PID/名称扫描。
 - 更早发行版的兼容范围取决于构建基线、glibc/WebKitGTK 等实际依赖，AppImage 也不代表任意发行版可运行。依据：[Tauri Debian limitations](https://v2.tauri.app/distribute/debian/#limitations)（核对：2026-10-20）。
 
-## 本地试包命令
+## Harness 入口与底层命令
 
-在项目根执行；`<gui-root>` 来自根 Cargo metadata 的 `gui-root`：
+在 Harness 中通过 `build --root <Workspace> --project <ID>` 预览已发布标签的 Linux 构建，再附加 `--apply <摘要>` 归档。需要校正包名的项目在 Cargo 的 `[workspace.metadata.agent-first-harness]` 下登记 `debian-package-name`，例如 `debian-package-name = "example-app"`。未指定安装标识时沿用合法的原包名；已指定时使用项目登记的标识。发生规范化时，Harness 收集修正后的 deb、与它匹配的 `.sha256` 和 `.inspection.json` 及本轮 AppImage。
+
+调试底层步骤时在项目根执行，`<gui-root>` 来自根 Cargo metadata 的 `gui-root`。
 
 以下示例假定产品发现测试需要且项目目录确实位于允许的文件系统，才设置 `TMPDIR`；无此要求时使用测试原有临时目录。全新 checkout 在直接编译 GUI crate 前，如 `frontendDist` 尚不存在，先执行项目声明的前端生产构建。
 

@@ -208,7 +208,9 @@ test("native_dpkg_normalization_preserves_original_payload_and_complete_evidence
   const build = spawnSync("dpkg-deb", ["--build", "--root-owner-group", originalTree, input], { encoding: "utf8", timeout: 10_000 });
   assert.equal(build.status, 0, build.stderr);
   const originalHash = sha256File(input);
-  const result = await normalizeTauriDeb({ projectRoot: root, packageName: "normalized-app", input, requireDepends: ["libc6"] }, dependencies);
+  const checked = await normalizeTauriDeb({ projectRoot: root, input, requireDepends: ["libc6"], keepValidName: true }, dependencies);
+  assert.equal(checked.output, input);
+  const result = await normalizeTauriDeb({ projectRoot: root, packageName: "normalized-app", input, requireDepends: ["libc6"], keepValidName: true }, dependencies);
   assert.equal(sha256File(input), originalHash);
   assert.equal(result.originalSha256, originalHash);
   assert.equal(result.sha256, sha256File(result.output));

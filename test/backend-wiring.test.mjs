@@ -58,8 +58,12 @@ test('generates the frontend client and adds only applicable origins for connect
     assert.deepEqual(inspected, { connected: true, baseUrls: backend.baseUrls,
       sources: Object.fromEntries(Object.keys(backend.baseUrls).map(stage => [stage, result.member + '/backend.config.json'])) });
     const beta = 'https://beta.example.test';
-    const [backendFile, configFile] = renderBackend({ root, baseUrls: { ...backend.baseUrls, beta } });
-    assert.deepEqual(JSON.parse(backendFile.content), { ...backend.baseUrls, beta });
+    const testUrl = 'http://test.example.test:9090';
+    const [backendFile, configFile, overlay] = renderBackend({ root, baseUrls: { ...backend.baseUrls, beta, test: testUrl } });
+    assert.deepEqual(JSON.parse(backendFile.content), { ...backend.baseUrls, beta, test: testUrl });
     assert.ok(JSON.parse(configFile.content).app.security.csp.includes(new URL(beta).origin));
+    assert.ok(!JSON.parse(configFile.content).app.security.csp.includes(testUrl));
+    assert.equal(overlay.path, result.member + '/src-tauri/tauri.test.conf.json');
+    assert.ok(JSON.parse(overlay.content).app.security.csp.includes(testUrl));
   }
 });

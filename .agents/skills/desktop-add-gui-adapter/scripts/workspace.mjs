@@ -2,11 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { sharedWorkspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
-import { backendSecurity } from './backend.mjs';
+import { backendSecurity, contentSecurityPolicy } from './backend.mjs';
 import { profileFromPlan } from './tauri_profile_from_plan.mjs';
 
 const tauriConfig = 'src-tauri/tauri.conf.json';
 const backendConfig = 'backend.config.json';
+const testOverlay = 'src-tauri/tauri.test.conf.json';
+const testConfig = baseUrls => ({ app: { security: { csp: contentSecurityPolicy(baseUrls.test) } } });
 const stages = ['dev', 'test', 'beta', 'release'];
 
 export function validateOptions({ options = {}, plan, identity }) {
@@ -61,6 +63,7 @@ export function renderBackend({ root, baseUrls }) {
   return [
     { path: gui + '/' + backendConfig, content: json(baseUrls) },
     { path: gui + '/' + tauriConfig, content: json(config) },
+    { path: gui + '/' + testOverlay, content: json(testConfig(baseUrls)) },
   ];
 }
 
@@ -187,6 +190,7 @@ export async function initialize({ root, identity, options, backend, plan, scaff
   ]);
   if (serverMode !== 'none') {
     files.set(gui + '/backend.config.json', json(baseUrls));
+    files.set(gui + '/' + testOverlay, json(testConfig(baseUrls)));
     files.set(gui + '/src/backend.ts', source('backend.ts'));
   }
   for (const name of bundleIcons) files.set(member + '/icons/' + name, scaffoldIcon(name));
