@@ -26,7 +26,7 @@ import {
   validateRequiredPluginTests,
 } from "./gui-lifecycle-plugin-contract.mjs";
 import { validateReleaseNotesRuntimeContract } from "./verify-release-notes-contract.mjs";
-import { parseReleaseMetadataArray } from "./cargo-platforms.mjs";
+import { parseReleaseMetadataArray, projectCargoManifest } from "./cargo-platforms.mjs";
 
 /**
  * 委托给 frontend-contract 模块的稳定检查面：
@@ -669,8 +669,9 @@ export function verifyGuiLifecycleContract(rootInput, guiInput) {
   const profile = readGuiInitializationProfile(root, errors);
   if (!profile) return errors;
   try {
-    const rootCargo = readTextFile(path.join(root, "Cargo.toml"));
-    const targetPlatforms = parseReleaseMetadataArray(rootCargo, "target-platforms");
+    const cargoManifest = projectCargoManifest(root);
+    const rootCargo = readTextFile(cargoManifest.file);
+    const targetPlatforms = parseReleaseMetadataArray(rootCargo, "target-platforms", cargoManifest.section);
     const guiCargo = readTextFile(path.join(guiRoot, "src-tauri", "Cargo.toml"));
     const workspaceTauri =
       tomlAssignment(tomlSection(rootCargo, "workspace.dependencies"), "tauri") ||

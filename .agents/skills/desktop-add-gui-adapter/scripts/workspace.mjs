@@ -82,8 +82,15 @@ const dependencies = [
 ];
 const devDependencies = ['@tauri-apps/cli', '@types/node', '@types/react', '@types/react-dom', '@vitejs/plugin-react', 'typescript', 'vite'];
 
-function packageManifest(name, version) {
-  const { npm, constraints } = JSON.parse(fs.readFileSync(new URL('../references/frontend-registry-candidates.json', import.meta.url), 'utf8'));
+/** 共用 React 依赖与工具范围来自 react.foundation，Tauri 只登记宿主专有包。 */
+function frontendCatalog(skillResource) {
+  const read = url => JSON.parse(fs.readFileSync(url, 'utf8'));
+  const shared = read(skillResource('react.foundation', 'references/registry-candidates.json'));
+  const host = read(new URL('../references/frontend-registry-candidates.json', import.meta.url));
+  return { npm: { ...shared.npm, ...host.npm }, constraints: { ...shared.constraints, ...host.constraints } };
+}
+
+function packageManifest(name, version, { npm, constraints }) {
   const select = names => Object.fromEntries(names.map(key => [key, npm[key].dependencyRange ?? '^' + npm[key].version]));
   return json({ name: name.replaceAll('_', '-'), private: true, type: 'module', version,
     scripts: { dev: 'vite', build: 'tsc --noEmit && vite build', tauri: 'tauri' },
@@ -170,7 +177,7 @@ export async function initialize({ root, identity, options, backend, plan, scaff
     ...(deep ? { plugins: { 'deep-link': { desktop: { schemes: [scheme] } } } } : {}),
   };
   const files = new Map([
-    [gui + '/package.json', packageManifest(gui, core.version)],
+    [gui + '/package.json', packageManifest(gui, core.version, frontendCatalog(skillResource))],
     [gui + '/index.html', source('index.html')],
     [gui + '/vite.config.ts', source(serverMode === 'none' ? 'vite.config.ts' : 'vite-backend.config.ts')],
     [gui + '/tsconfig.json', source('tsconfig.json')],

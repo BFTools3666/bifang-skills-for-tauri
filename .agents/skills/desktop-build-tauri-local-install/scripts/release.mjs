@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { nativeLinuxTriple, normalizeTauriDeb } from './normalize_tauri_deb.mjs';
 import { runOwnedCommand } from './tauri_deb_process.mjs';
 import { sharedWorkspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
-import { parseReleaseMetadataArray } from '../../desktop-test-gui-initialization-e2e/scripts/cargo-platforms.mjs';
+import { parseReleaseMetadataArray, projectCargoManifest } from '../../desktop-test-gui-initialization-e2e/scripts/cargo-platforms.mjs';
 
 const host = { darwin: 'macos', win32: 'windows', linux: 'linux' };
 const bundles = {
@@ -15,9 +15,9 @@ const bundles = {
 };
 
 export function packageTargets({ root }) {
-  const file = path.join(root, 'Cargo.toml');
+  const { file, section } = projectCargoManifest(root);
   if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error('Tauri 项目缺少普通 Cargo.toml');
-  return parseReleaseMetadataArray(fs.readFileSync(file, 'utf8'), 'target-platforms')
+  return parseReleaseMetadataArray(fs.readFileSync(file, 'utf8'), 'target-platforms', section)
     .filter(target => Object.hasOwn(bundles, target));
 }
 

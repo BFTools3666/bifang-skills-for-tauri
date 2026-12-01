@@ -4,6 +4,17 @@ import path from "node:path";
 import { collectFiles } from "./gui-lifecycle-source-analysis.mjs";
 import { validateFrontendTypeScriptRange } from "./gui-frontend-dependency-ranges.mjs";
 
+/** TypeScript 与 typescript-eslint 属于 react.foundation 共用候选；下游为同级 Skill，源码仓库为同级能力包。 */
+const SHARED_REACT_CATALOGS = [
+  "../../bifang-react-foundation/references/registry-candidates.json",
+  "../../../../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/references/registry-candidates.json",
+];
+
+function sharedReactCatalogUrl() {
+  const urls = SHARED_REACT_CATALOGS.map((relative) => new URL(relative, import.meta.url));
+  return urls.find((url) => fs.existsSync(url)) ?? urls[0];
+}
+
 const FRONTEND_SOURCE_EXTENSIONS = new Set([".js", ".jsx", ".ts", ".tsx"]);
 
 const SPONSOR_MEDIA_FILES = [
@@ -232,8 +243,7 @@ function validateDialogFrontendContract(guiRoot, errors, readTextFile) {
   }
 
   try {
-    const catalogUrl = new URL("../../desktop-add-gui-adapter/references/frontend-registry-candidates.json", import.meta.url);
-    errors.push(...validateFrontendTypeScriptRange(packageJson, JSON.parse(readTextFile(catalogUrl))));
+    errors.push(...validateFrontendTypeScriptRange(packageJson, JSON.parse(readTextFile(sharedReactCatalogUrl()))));
   } catch {
     errors.push("GUI TypeScript 候选登记无法解析，不能验证 peer 兼容范围");
   }

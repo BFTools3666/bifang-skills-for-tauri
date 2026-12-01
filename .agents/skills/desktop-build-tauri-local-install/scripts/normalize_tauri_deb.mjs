@@ -91,11 +91,17 @@ async function dpkg(signal, ...args) {
   return runOwnedCommand("dpkg-deb", args, { signal });
 }
 
-/** 从根 `Cargo.toml` 的 `[workspace.package]` 读取产品版本，作为输入包版本的唯一对照。 */
-function workspaceVersion(projectRoot) {
-  const cargo = fs.readFileSync(path.join(projectRoot, "Cargo.toml"), "utf8");
-  const version = cargo.match(/\[workspace\.package\][\s\S]*?^version = "([0-9]+\.[0-9]+\.[0-9]+)"/m)?.[1];
-  if (!version) throw new Error("workspace version missing from root Cargo.toml");
+/**
+ * 产品版本作为输入包版本的唯一对照：独立项目取根 `Cargo.toml` 的 `[workspace.package]`；
+ * Monorepo Workspace 成员没有自己的工作区清单，取 GUI crate 自己 `[package]` 的版本。
+ */
+function workspaceVersion(projectRoot, cargoManifest = "Cargo.toml") {
+  const root = path.join(projectRoot, "Cargo.toml");
+  const version = fs.existsSync(root)
+    ? fs.readFileSync(root, "utf8").match(/\[workspace\.package\][\s\S]*?^version = "([0-9]+\.[0-9]+\.[0-9]+)"/m)?.[1]
+    : fs.readFileSync(path.resolve(projectRoot, cargoManifest), "utf8")
+      .match(/^\[package\][^\[]*?^version = "([0-9]+\.[0-9]+\.[0-9]+)"/m)?.[1];
+  if (!version) throw new Error("product version missing from Cargo.toml");
   return version;
 }
 
@@ -153,7 +159,7 @@ export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.to
   const architecture = DEBIAN_ARCHITECTURES[process.arch];
   if (!architecture) throw new Error("unsupported native architecture");
   projectRoot = ordinaryDirectory(projectRoot);
-  const version = workspaceVersion(projectRoot);
+  const version = workspaceVersion(projectRoot, cargoManifest);
   const skillRoot = rustSkills ?? path.join(projectRoot, ".harness/bifang/skills");
   const targetFile = path.join(skillRoot, "bifang-rust-core/scripts/cargo_device_config.mjs");
   const lockFile = path.join(skillRoot, "bifang-rust-dependency-review/scripts/project_lock_policy.mjs");

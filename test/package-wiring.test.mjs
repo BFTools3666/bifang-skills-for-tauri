@@ -117,3 +117,14 @@ test('delivers the proof sidecars only for a normalized deb from this build', as
   assert.deepEqual(files, [published.output, published.output + '.sha256', published.output + '.inspection.json', image]);
   assert.ok(files.every(file => fs.lstatSync(file).isFile()));
 });
+
+test('a member of the Workspace root Cargo workspace reads target platforms from its own metadata table', t => {
+  const workspace = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'bifang-tauri-unified-'));
+  t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
+  const root = path.join(workspace, 'ledger_tauri');
+  fs.mkdirSync(root);
+  fs.writeFileSync(path.join(workspace, 'Cargo.toml'), '[workspace]\nmembers = []\n' +
+    '[workspace.metadata.bifang-harness.projects.desk_tauri]\ntarget-platforms = ["windows"]\n' +
+    '[workspace.metadata.bifang-harness.projects.ledger_tauri]\ntarget-platforms = ["macos", "linux"]\n');
+  assert.deepEqual(packageTargets({ root }), ['macos', 'linux']);
+});

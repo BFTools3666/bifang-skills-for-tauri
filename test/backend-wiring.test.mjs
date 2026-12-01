@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { initialize, inspectBackend, renderBackend, validateOptions } from '../.agents/skills/desktop-add-gui-adapter/scripts/workspace.mjs';
 
 const plan = { schemaVersion: 1, steps: [{ id: 'tauri.adapter' }] };
+const reactCatalog = new URL('../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/references/registry-candidates.json', import.meta.url);
 const identity = { projectId: 'fixture', nameZh: '接线夹具', nameEn: 'Backend Fixture', targetPlatforms: ['macos'] };
 
 test('backend fields arrive normalized from Harness and are not accepted as adapter options', () => {
@@ -34,10 +35,16 @@ test('generates the frontend client and adds only applicable origins for connect
     fs.writeFileSync(path.join(root, 'Cargo.toml'), '[workspace]\nmembers = ["fixture_core"]\ninterfaces = []\n[workspace.dependencies]\n');
     const result = await initialize({
       root, identity, options: {}, backend, plan,
-      scaffoldIcon: () => Buffer.from('fixture icon'), skillResource: () => pathToFileURL(shared),
+      scaffoldIcon: () => Buffer.from('fixture icon'),
+      skillResource: id => id === 'react.foundation' ? reactCatalog : pathToFileURL(shared),
     });
     assert.equal(result.serverMode, serverMode);
     const gui = path.join(root, result.member);
+    const manifest = JSON.parse(fs.readFileSync(path.join(gui, 'package.json'), 'utf8'));
+    assert.equal(manifest.dependencies.react, '^19.3.1');
+    assert.equal(manifest.dependencies['@tauri-apps/api'], '>=2.13.0 <2.14.0');
+    assert.equal(manifest.devDependencies.typescript, '>=6.0.3 <6.1.0');
+    assert.deepEqual(manifest.engines, { node: '^24.22.3 || >=26.0.0', pnpm: '>=12.23.0' });
     const config = JSON.parse(fs.readFileSync(path.join(gui, 'src-tauri/tauri.conf.json'), 'utf8'));
     const sources = release ? plain + ' ' + new URL(release).origin : plain;
     assert.ok(config.app.security.csp.includes('connect-src ' + sources + ';'));
