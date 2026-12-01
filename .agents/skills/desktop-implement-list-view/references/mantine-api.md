@@ -88,7 +88,7 @@ useQuery({
 
 模板额外使用 `@tabler/icons-react`、`@dnd-kit/core` 和 `@dnd-kit/sortable`。只有实际生成列表页时才把所需直接依赖写入下游 `package.json`；禁止依赖全局安装或未声明的传递依赖，也不为简单 transform 增加 `@dnd-kit/utilities`。
 
-`ListPage.contracts.test.ts` 使用 Node 原生 assert 与显式 `.ts` 导入，直接执行 `node --experimental-strip-types ListPage.contracts.test.ts`。若项目把该测试纳入 `tsc`，其测试 tsconfig 必须启用 `allowImportingTsExtensions`；产品源码 typecheck 与这条可执行契约都要运行。
+`react.list-page` 的 `ListPage.contracts.test.ts` 与`listColumnLayout.test.ts` 使用 Node 原生 assert 与显式 `.ts` 导入，直接执行 `node --experimental-strip-types ListPage.contracts.test.ts`。若项目把该测试纳入 `tsc`，其测试 tsconfig 必须启用 `allowImportingTsExtensions`；产品源码 typecheck 与这条可执行契约都要运行。
 
 ## 选择与完整值
 

@@ -1,6 +1,6 @@
 export function parseReleaseMetadataArray(source, key) {
   const lines = source.replace(/#[^\r\n]*/gu, "").split(/\r?\n/u);
-  const sections = lines.flatMap((line, index) => line.trim() === "[workspace.metadata.agent-first-harness]" ? [index] : []);
+  const sections = lines.flatMap((line, index) => line.trim() === "[workspace.metadata.bifang-harness]" ? [index] : []);
   if (sections.length !== 1) throw new Error("Cargo 发布接口元数据缺失或重复");
   const start = sections[0];
   const endOffset = lines.slice(start + 1).findIndex((line) => /^\[/u.test(line.trim()));

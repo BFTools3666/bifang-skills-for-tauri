@@ -57,9 +57,9 @@ description: 为使用 React 和 Mantine 的 Tauri 桌面应用创建、修改�
 
 1. 完整读取 [offset-list-pattern.md](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/offset-list-pattern.md)、[mantine-api.md](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/mantine-api.md)、[checklist.md](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-implement-list-view/references/checklist.md) 与通用 GUI 标准，只检查本次命中的项目事实。
 2. 确认下游实际使用 React 19.2+、`@mantine/core >=9.8.2 <10`、`@tanstack/react-query >=5.108.4 <6`；若低于下界，先升级或实现并测试等价 fallback，不能直接复制不兼容 API。
-3. 先确认应用根 Provider 使用共用 `appDesignTokens.ts` 提供表格语义 CSS Token；再复制并共同适配 `assets/` 中 `ListPage.template.tsx`、`listPageState.ts`、`listPageTypes.ts`、`ListColumnSettings.tsx`、`ListDataTable.tsx`、`ListTextCell.tsx`、`listSelectionState.ts`、CSS module 及声明；契约测试作为下游测试起点，不当成产品测试替代品。
+3. 先确认应用根 Provider 使用共用 `appDesignTokens.ts` 提供表格语义 CSS Token；再按 [共用 React 列表页模板](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-list-page/SKILL.md)（`react.list-page`）复制并共同适配 `ListPage.template.tsx`、状态与列偏好纯函数、`listColumnLayout.ts`、`listPageTypes.ts`、`ListColumnSettings.tsx`、`ListDataTable.tsx`、`ListTextCell.tsx`、`listSelectionState.ts`、CSS module 及声明；契约测试作为下游测试起点，不当成产品测试替代品。
 4. 先接类型化路由 adapter 和数据拥有方的稳定排序，再接 Query、四态、Table 和 Pagination，最后实现已选的行选择与列偏好。
-5. 运行项目的 typecheck、相关单元和组件测试，以及 `node --experimental-strip-types ListPage.contracts.test.ts`。若把契约测试纳入 `tsc`，在测试 tsconfig 启用 `allowImportingTsExtensions`。记录 Tauri WebView、数据源和 E2E 的实际验证范围。
+5. 运行项目的 typecheck、相关单元和组件测试，以及 `react.list-page` 的 `ListPage.contracts.test.ts` 与 `listColumnLayout.test.ts`。若把契约测试纳入 `tsc`，在测试 tsconfig 启用 `allowImportingTsExtensions`。记录 Tauri WebView、数据源和 E2E 的实际验证范围。
 
 ## 交付判定
 

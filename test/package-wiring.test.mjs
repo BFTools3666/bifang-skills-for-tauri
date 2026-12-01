@@ -22,7 +22,7 @@ function write(root, relative, content) {
 
 test('lists only the platforms declared by the Tauri workspace', t => {
   const root = temporary(t);
-  write(root, 'Cargo.toml', '[workspace.metadata.agent-first-harness] # selected on any host\n' +
+  write(root, 'Cargo.toml', '[workspace.metadata.bifang-harness] # selected on any host\n' +
     'target-platforms = [\n  "windows",\n  \'linux\', # local package\n]\n' +
     '[workspace.dependencies]\nignore = { path = "test" }\n');
   assert.deepEqual(packageTargets({ root }), ['windows', 'linux']);

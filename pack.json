@@ -254,7 +254,8 @@
       "phase": "implement",
       "skill": ".agents/skills/desktop-implement-list-view/SKILL.md",
       "requires": [
-        "tauri.adapter"
+        "tauri.adapter",
+        "react.list-page"
       ]
     },
     {

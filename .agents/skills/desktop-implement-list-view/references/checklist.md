@@ -53,7 +53,7 @@
 
 ## Conditional：验证范围
 
-- [ ] （实现或修改模板）运行项目 lint/typecheck、相关非空测试，并迁移/运行 `ListPage.contracts.test.ts`；Testing Library 用角色、名称和真实 user-event，不用大快照代替行为。
+- [ ] （实现或修改模板）运行项目 lint/typecheck、相关非空测试，并迁移/运行 `react.list-page` 的 `ListPage.contracts.test.ts` 与`listColumnLayout.test.ts`；Testing Library 用角色、名称和真实 user-event，不用大快照代替行为。
 - [ ] （实际 GUI 交付或产品、构建要求 E2E）在 Tauri WebView 验证 320 CSS px、200% 文本缩放、文本间距覆盖、中英文、长值、Tab/Enter/Space、Radio 方向键、无横向滚动、完整值 Escape 与焦点恢复、hover/focus、Back/Forward/refresh 和数据源错误。
 - [ ] （仅审查）按“阻断交付 / 行为错误 / 无障碍或恢复风险 / 建议改进”分级，提供最小文件/行号证据；不修改源码或持久状态。
 

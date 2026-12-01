@@ -184,7 +184,7 @@ export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.to
       if (sha256File(source) !== sourceDigest) throw new Error("original deb changed during inspection");
       return { output: source };
     }
-    if (!packageName) throw new Error("在 Cargo 的 workspace.metadata.agent-first-harness 中配置已确认的 debian-package-name 后重试");
+    if (!packageName) throw new Error("在 Cargo 的 workspace.metadata.bifang-harness 中配置已确认的 debian-package-name 后重试");
     const controlFiles = fs.readdirSync(path.join(unpacked, "DEBIAN")).sort();
     if (controlFiles.some((name) => !fs.lstatSync(path.join(unpacked, "DEBIAN", name)).isFile())) {
       throw new Error("control entries must be regular files");

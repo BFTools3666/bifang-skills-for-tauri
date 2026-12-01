@@ -1,6 +1,6 @@
 # Offset 列表页模式
 
-复制 `../assets/` 的完整资产集，再用真实路由、API、i18n 和列定义适配。不要只复制组件主文件，也不要为迎合模板放宽业务接口。
+复制 [共用 React 列表页模板](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-list-page/SKILL.md)（`react.list-page`）的完整资产集，再用真实路由、API、i18n 和列定义适配。不要只复制组件主文件，也不要为迎合模板放宽业务接口。
 
 ## 1. 桌面查询与稳定排序
 
@@ -161,4 +161,4 @@ interface ColumnPreferences<TColumnId extends string> {
 
 - 命名的普通 region 包含 `Table layout="fixed"`，宽度 100%、容器/单元格允许收缩；`widthWeight` 表达相对列宽，`numeric` 表达等宽数字。搜索、筛选摘要、分页和行内动作回流，容器和表格都不横滚。纯文本默认完整换行；省略使用 `ListTextCell` 与本地化完整值按钮，隐藏次要列时由实际行详情保留全部字段。
 - Pagination 优先 `layout="responsive"`；旧版本 fallback 必须在 320 CSS px/200% 下证明等价。所有控制名和可见文案走 i18n。
-- 用 `ListPage.contracts.test.ts` 验证纯函数。项目组件测试覆盖角色和可访问名称、真实点击与键盘操作、placeholder inert、四态、分页标签、选择、列移动与逐行 hover/focus。验收记录应注明实际运行的 WebView 和数据源。
+- 用 `react.list-page` 的 `ListPage.contracts.test.ts` 和`listColumnLayout.test.ts` 验证纯函数。项目组件测试覆盖角色和可访问名称、真实点击与键盘操作、placeholder inert、四态、分页标签、选择、列移动与逐行 hover/focus。验收记录应注明实际运行的 WebView 和数据源。

@@ -11,9 +11,9 @@ function menuOnlyFixture(root, guiRoot, platforms) {
   const cargoPath = path.join(root, "Cargo.toml");
   let cargo = fs.readFileSync(cargoPath, "utf8");
   const declaration = `target-platforms = ${JSON.stringify(platforms)}`;
-  cargo = cargo.includes("[workspace.metadata.agent-first-harness]")
+  cargo = cargo.includes("[workspace.metadata.bifang-harness]")
     ? cargo.replace(/^target-platforms\s*=.*$/mu, declaration)
-    : `${cargo}\n[workspace.metadata.agent-first-harness]\n${declaration}\n`;
+    : `${cargo}\n[workspace.metadata.bifang-harness]\n${declaration}\n`;
   fs.writeFileSync(cargoPath, cargo);
   const sourcePath = path.join(guiRoot, "src-tauri", "src", "lifecycle.rs");
   let source = fs.readFileSync(sourcePath, "utf8");
