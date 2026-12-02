@@ -44,8 +44,8 @@ test('uses a Windows-safe relative overlay and the actual Cargo member for targe
   const module = write(scratch, 'resources.mjs',
     `export function workspace() { return ${JSON.stringify(workspace)}; }\n` +
     'export function assertDependencyLocks() { return { policy: "tracked" }; }\n' +
-    'export function resolveCargoDeviceTarget({projectRoot, manifestPath}) {\n' +
-    `  if (projectRoot !== ${JSON.stringify(root)} || manifestPath !== ${JSON.stringify(manifest)}) throw Error('wrong Cargo member');\n` +
+    'export function resolveCargoDeviceTarget({projectRoot, manifestPath, buildDirectory}) {\n' +
+    `  if (projectRoot !== ${JSON.stringify(root)} || manifestPath !== ${JSON.stringify(manifest)} || buildDirectory !== ${JSON.stringify(path.dirname(manifest))}) throw Error('wrong Cargo build context');\n` +
     `  return ${JSON.stringify(artifactRoot)};\n}\n`);
   const route = await ship({ root, target, skillResource: () => pathToFileURL(module) });
   const request = { root, target, stage: 'test', skillResource: () => pathToFileURL(module) };
@@ -55,6 +55,7 @@ test('uses a Windows-safe relative overlay and the actual Cargo member for targe
   const testRoute = await ship(request);
   assert.deepEqual(testRoute.args.slice(5, 9), ['--config', 'src-tauri/tauri.release.conf.json', '--config', 'src-tauri/tauri.test.conf.json']);
   assert.equal(route.artifactRoot, artifactRoot);
+  assert.deepEqual(route.cargo, { manifestPath: native + '/Cargo.toml', buildDirectory: native });
   assert.equal(route.requiresReleaseNotes, true);
   assert.equal(route.args[route.args.indexOf('--config') + 1], 'src-tauri/tauri.release.conf.json');
   if (target === 'linux') {

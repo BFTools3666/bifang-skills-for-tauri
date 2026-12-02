@@ -182,7 +182,8 @@ test("native_dpkg_normalization_preserves_original_payload_and_complete_evidence
   fs.writeFileSync(path.join(root, "Cargo.toml"), '[workspace.package]\nversion = "1.2.3"\n');
   const tools = path.join(sandbox, "tools");
   const setup = new Map([
-    ["cargo", JSON.stringify({ target_directory: shared })], ["rustc", `host: ${host}\n`], ["rustup", `${path.join(tools, "cargo")}\n`],
+    ["cargo", JSON.stringify({ workspace_root: root, target_directory: shared, build_directory: shared })],
+    ["rustc", `host: ${host}\n`], ["rustup", `${path.join(tools, "cargo")}\n`],
   ]);
   fs.mkdirSync(tools);
   for (const [command, output] of setup) {

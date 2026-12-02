@@ -36,7 +36,9 @@ export async function ship({ root, target, stage = 'release', skillResource }) {
       !fs.lstatSync(overlay).isFile()) throw new Error('Tauri 发布资源映射或前端清单缺失');
   const cargoResource = skillResource('rust.core', 'scripts/cargo_device_config.mjs');
   const { resolveCargoDeviceTarget } = await import(cargoResource.href);
-  const artifactRoot = resolveCargoDeviceTarget({ projectRoot: root, manifestPath: member.manifest_path });
+  const cargoManifest = path.relative(root, member.manifest_path).split(path.sep).join('/');
+  const buildDirectory = path.relative(root, native).split(path.sep).join('/') || '.';
+  const artifactRoot = resolveCargoDeviceTarget({ projectRoot: root, manifestPath: member.manifest_path, buildDirectory: native });
   const config = path.relative(cwd, overlay).split(path.sep).join('/');
   const formats = bundles[target].map(bundle => bundle.name).join(',');
   const args = ['exec', 'tauri', 'build', '--bundles', formats, '--config', config];
@@ -47,11 +49,11 @@ export async function ship({ root, target, stage = 'release', skillResource }) {
     }
     args.push('--config', path.relative(cwd, testConfig).split(path.sep).join('/'));
   }
-  const route = { command: 'pnpm', cwd, args, target, artifactRoot, requiresReleaseNotes: true };
+  const route = { command: 'pnpm', cwd, args, target, artifactRoot, requiresReleaseNotes: true,
+    cargo: { manifestPath: cargoManifest, buildDirectory } };
   if (target !== 'linux') return route;
 
   const triple = nativeLinuxTriple((await runOwnedCommand('rustc', ['-vV'], { cwd: native })).stdout);
-  const cargoManifest = path.relative(root, member.manifest_path).split(path.sep).join('/');
   const { assertDependencyLocks } = await import(skillResource('rust.dependency-review', 'scripts/project_lock_policy.mjs').href);
   const { policy } = assertDependencyLocks(root, { rustTestManifests: [cargoManifest], guiRoot: path.relative(root, cwd) });
   args.push('--ci', '--no-sign', '--target', triple);
