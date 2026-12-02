@@ -47,7 +47,7 @@ export async function ship({ root, target, stage = 'release', skillResource }) {
     }
     args.push('--config', path.relative(cwd, testConfig).split(path.sep).join('/'));
   }
-  const route = { command: 'pnpm', cwd, args, target, artifactRoot };
+  const route = { command: 'pnpm', cwd, args, target, artifactRoot, requiresReleaseNotes: true };
   if (target !== 'linux') return route;
 
   const triple = nativeLinuxTriple((await runOwnedCommand('rustc', ['-vV'], { cwd: native })).stdout);

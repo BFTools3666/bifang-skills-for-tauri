@@ -55,7 +55,7 @@ AppImage 不受 Debian 包名约束，直接使用 Tauri 输出。
 
 ## Harness 入口与底层命令
 
-在 Harness 中通过 `build --root <Workspace> --project <ID>` 预览已发布标签的 Linux 构建，再附加 `--apply <摘要>` 归档。需要校正包名的项目在 Cargo 的 `[workspace.metadata.bifang-harness]` 下登记 `debian-package-name`，例如 `debian-package-name = "example-app"`。未指定安装标识时沿用合法的原包名；已指定时使用项目登记的标识。发生规范化时，Harness 收集修正后的 deb、与它匹配的 `.sha256` 和 `.inspection.json` 及本轮 AppImage。
+检出已发布标签，用 `build --root <Workspace> --project <ID> --tag <标签> --stage <阶段> --capability tauri.package --target linux` 预览 Linux 构建，再附加 `--apply <摘要>` 归档。需要校正包名的项目在 Cargo 的 `[workspace.metadata.bifang-harness]` 下登记 `debian-package-name`，例如 `debian-package-name = "example-app"`。未指定安装标识时沿用合法的原包名。已指定时使用项目登记的标识。发生规范化时，Harness 收集修正后的 deb、与它匹配的 `.sha256` 和 `.inspection.json` 及本轮 AppImage。
 
 调试底层步骤时在项目根执行，`<gui-root>` 来自根 Cargo metadata 的 `gui-root`。
 

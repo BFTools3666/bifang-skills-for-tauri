@@ -55,6 +55,7 @@ test('uses a Windows-safe relative overlay and the actual Cargo member for targe
   const testRoute = await ship(request);
   assert.deepEqual(testRoute.args.slice(5, 9), ['--config', 'src-tauri/tauri.release.conf.json', '--config', 'src-tauri/tauri.test.conf.json']);
   assert.equal(route.artifactRoot, artifactRoot);
+  assert.equal(route.requiresReleaseNotes, true);
   assert.equal(route.args[route.args.indexOf('--config') + 1], 'src-tauri/tauri.release.conf.json');
   if (target === 'linux') {
     assert.deepEqual(route.args.slice(-6), ['--ci', '--no-sign', '--target', route.triple, '--', '--locked']);
