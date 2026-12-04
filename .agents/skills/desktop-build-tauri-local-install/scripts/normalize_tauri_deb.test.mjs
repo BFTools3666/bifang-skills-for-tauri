@@ -63,21 +63,37 @@ test("alternative_dependencies_do_not_satisfy_required_libraries", () => {
 });
 
 /** payload 记录覆盖权限、链接目标与内容摘要，并跳过根 DEBIAN 目录。 */
-test("payload_records_detect_mode_link_and_content_changes", (t) => {
+test("payload_records_detect_mode_link_and_content_changes", async t => {
   const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "tauri-deb-payload-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, "DEBIAN"));
   fs.writeFileSync(path.join(root, "DEBIAN/control"), CONTROL);
   fs.mkdirSync(path.join(root, "usr/bin"), { recursive: true });
-  fs.writeFileSync(path.join(root, "usr/bin/app"), "binary");
-  fs.chmodSync(path.join(root, "usr/bin/app"), 0o755);
-  fs.symlinkSync("app", path.join(root, "usr/bin/alias"));
+  const app = path.join(root, "usr/bin/app");
+  fs.writeFileSync(app, "binary");
+  fs.chmodSync(app, 0o755);
   const before = payloadRecords(root);
   assert.equal(before.some(([entry]) => entry.startsWith("DEBIAN")), false);
   fs.writeFileSync(path.join(root, "DEBIAN/control"), replacePackageField(CONTROL, "example-dashboard"));
   assert.deepEqual(payloadRecords(root), before);
-  fs.chmodSync(path.join(root, "usr/bin/app"), 0o644);
+  fs.chmodSync(app, process.platform === "win32" ? 0o444 : 0o644);
+  try { assert.notDeepEqual(payloadRecords(root), before); }
+  finally { fs.chmodSync(app, 0o755); }
+  assert.deepEqual(payloadRecords(root), before);
+  fs.writeFileSync(app, "updated binary");
   assert.notDeepEqual(payloadRecords(root), before);
+
+  await t.test("records a file symlink without following it", t => {
+    const alias = path.join("usr", "bin", "alias");
+    try { fs.symlinkSync("app", path.join(root, alias), "file"); }
+    catch (error) {
+      if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) return t.skip("file symlink unavailable: " + error.code);
+      throw error;
+    }
+    const link = payloadRecords(root).find(([name]) => name === alias);
+    assert.equal(link?.[1], "link");
+    assert.equal(link?.[3], "app");
+  });
 });
 
 /** 参数解析要求根目录与包名，可重复声明必需依赖，拒绝未知或缺值参数。 */
