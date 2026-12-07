@@ -15,14 +15,13 @@ import { runOwnedCommand } from "./tauri_deb_process.mjs";
 const DEBIAN_PACKAGE_NAME = /^[a-z0-9][a-z0-9+.-]+$/;
 /** Node `process.arch` 到 Debian 架构名的显式映射；未列出的架构失败关闭。 */
 const DEBIAN_ARCHITECTURES = { arm64: "arm64", x64: "amd64" };
-const RUST_ARCHITECTURES = { arm64: "aarch64", x64: "x86_64" };
 
-export function nativeLinuxTriple(rustc, arch = process.arch) {
-  const host = /^host: (\S+)$/mu.exec(rustc)?.[1];
-  if (!host?.startsWith(`${RUST_ARCHITECTURES[arch]}-`) || !/^(aarch64|x86_64)(?:-[a-z0-9_]+)?-linux-gnu$/u.test(host)) {
+/** Debian packages need the host toolchain's native Linux GNU triple. */
+export function assertLinuxGnu(triple) {
+  if (!/^(aarch64|x86_64)(?:-[a-z0-9_]+)?-linux-gnu$/u.test(triple)) {
     throw new Error("rustc host must match the native Linux GNU architecture");
   }
-  return host;
+  return triple;
 }
 
 /** 依据 Cargo 输出根和显式宿主 triple 核对本次构建报告的 deb 路径。 */
@@ -130,7 +129,7 @@ export function parseArguments(argv) {
 }
 
 /** 与实际 Tauri 构建使用同一 Cargo 清单目录与锁策略，沿用进程的用户级 Cargo 配置。 */
-async function resolveDebBuild(projectRoot, cargoManifest, input, signal, { run, resolveTarget, assertDependencyLocks }) {
+async function resolveDebBuild(projectRoot, cargoManifest, input, signal, { run, resolveTarget, hostTripleFrom, assertDependencyLocks }) {
   const manifest = path.resolve(projectRoot, cargoManifest);
   if (!manifest.startsWith(`${projectRoot}${path.sep}`) || path.basename(manifest) !== "Cargo.toml"
       || fs.realpathSync(manifest) !== manifest || !fs.lstatSync(manifest).isFile()) {
@@ -139,7 +138,7 @@ async function resolveDebBuild(projectRoot, cargoManifest, input, signal, { run,
   const { policy } = assertDependencyLocks(projectRoot, { rustTestManifests: [path.relative(projectRoot, manifest)] });
   const cwd = path.dirname(manifest);
   const { stdout: rustc } = await run("rustc", ["-vV"], { cwd, signal });
-  const host = nativeLinuxTriple(rustc);
+  const host = assertLinuxGnu(hostTripleFrom(rustc));
   const targetDirectory = resolveTarget({ projectRoot, manifestPath: manifest, locked: policy === "tracked" });
   return nativeDebPaths(targetDirectory, host, input);
 }
@@ -166,11 +165,11 @@ export async function normalizeTauriDeb({ projectRoot, cargoManifest = "Cargo.to
   if (![targetFile, lockFile].every(file => fs.lstatSync(file, { throwIfNoEntry: false })?.isFile())) {
     throw new Error("Rust Skills missing. Use the project Harness layer or pass --rust-skills <Rust pack .agents/skills>");
   }
-  const [{ resolveCargoDeviceTarget }, { assertDependencyLocks }] = await Promise.all([
+  const [{ resolveCargoDeviceTarget, hostTripleFrom }, { assertDependencyLocks }] = await Promise.all([
     import(pathToFileURL(targetFile).href), import(pathToFileURL(lockFile).href),
   ]);
   const { source, outputRoot } = await resolveDebBuild(projectRoot, cargoManifest, input, signal, {
-    run, resolveTarget: resolveTarget ?? resolveCargoDeviceTarget, assertDependencyLocks,
+    run, resolveTarget: resolveTarget ?? resolveCargoDeviceTarget, hostTripleFrom, assertDependencyLocks,
   });
   const sourceDigest = sha256File(source);
   return withDebWorkspace(outputRoot, async staging => {

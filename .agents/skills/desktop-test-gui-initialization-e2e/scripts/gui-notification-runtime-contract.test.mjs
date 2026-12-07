@@ -3,8 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { withFixture } from "./verify-gui-lifecycle-contract.fixture.mjs";
-import { verifyGuiLifecycleContract } from "./verify-gui-lifecycle-contract.mjs";
+import { verifyGuiLifecycleContract, withFixture } from "./verify-gui-lifecycle-contract.fixture.mjs";
 
 function mutateLifecycle(guiRoot, mutate) {
   const source = path.join(guiRoot, "src-tauri", "src", "lifecycle.rs");

@@ -1,36 +1,26 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { collectFiles } from "./gui-lifecycle-source-analysis.mjs";
 import { validateFrontendTypeScriptRange } from "./gui-frontend-dependency-ranges.mjs";
 
-/** TypeScript 与 typescript-eslint 属于 react.foundation 共用候选；下游为同级 Skill，源码仓库为同级能力包。 */
-const SHARED_REACT_CATALOGS = [
-  "../../bifang-react-foundation/references/registry-candidates.json",
-  "../../../../../bifang-skills-for-react/.agents/skills/bifang-react-foundation/references/registry-candidates.json",
-];
-
-function sharedReactCatalogUrl() {
-  const urls = SHARED_REACT_CATALOGS.map((relative) => new URL(relative, import.meta.url));
-  return urls.find((url) => fs.existsSync(url)) ?? urls[0];
-}
+/** TypeScript 与 typescript-eslint 属于 react.foundation 共用候选，下游受管层中与本 Skill 同级。 */
+export const defaultReactCatalog = fileURLToPath(
+  new URL("../../bifang-react-foundation/references/registry-candidates.json", import.meta.url));
 
 const FRONTEND_SOURCE_EXTENSIONS = new Set([".js", ".jsx", ".ts", ".tsx"]);
 
-const SPONSOR_MEDIA_FILES = [
-  "arrow.png",
-  "bg.jpg",
-  "icon1.png",
-  "icon2.png",
-  "icon3.png",
-  "icon4.png",
-  "img1.png",
-  "img2.png",
-  "img3.png",
-  "pay1.png",
-  "pay2.png",
-  "select.png",
-];
+/** 赞助页媒体以 ui.brand-support 清单为准，下游受管层中与本 Skill 同级。 */
+export const defaultBrandManifest = fileURLToPath(
+  new URL("../../bifang-ui-brand-support/assets/brand-support/media-manifest.json", import.meta.url));
+
+function sponsorMediaFiles(manifestText) {
+  const files = JSON.parse(manifestText).assets
+    ?.map((asset) => /^sponsor\/([^/]+)$/u.exec(asset.bundlePath)?.[1]).filter(Boolean);
+  if (!files?.length) throw new Error("品牌媒体清单没有赞助页媒体");
+  return files;
+}
 
 const CAPABILITY_PERSISTENCE_TOKENS = {
   systemNotification: [
@@ -226,7 +216,7 @@ function capabilityTargets(capability) {
 }
 
 /** dialog 是固定 WebView 能力：官方生产依赖与 main ACL 必须同时完整存在。 */
-function validateDialogFrontendContract(guiRoot, errors, readTextFile) {
+function validateDialogFrontendContract(guiRoot, errors, readTextFile, reactCatalog) {
   const packagePath = path.join(guiRoot, "package.json");
   let packageJson = {};
   if (!fs.existsSync(packagePath)) {
@@ -243,7 +233,7 @@ function validateDialogFrontendContract(guiRoot, errors, readTextFile) {
   }
 
   try {
-    errors.push(...validateFrontendTypeScriptRange(packageJson, JSON.parse(readTextFile(sharedReactCatalogUrl()))));
+    errors.push(...validateFrontendTypeScriptRange(packageJson, JSON.parse(readTextFile(reactCatalog))));
   } catch {
     errors.push("GUI TypeScript 候选登记无法解析，不能验证 peer 兼容范围");
   }
@@ -305,8 +295,8 @@ function validateDialogFrontendContract(guiRoot, errors, readTextFile) {
 
 /** 桌面插件统一由 Rust 拥有，WebView 不得安装 JS 插件或取得插件 ACL。 */
 export function validateRustOnlyDesktopCapabilities(guiRoot, profile, errors, readers) {
-  const { collectOptionalTexts, readTextFile } = readers;
-  validateDialogFrontendContract(guiRoot, errors, readTextFile);
+  const { collectOptionalTexts, readTextFile, reactCatalog = defaultReactCatalog } = readers;
+  validateDialogFrontendContract(guiRoot, errors, readTextFile, reactCatalog);
   const packagePath = path.join(guiRoot, "package.json");
   if (fs.existsSync(packagePath)) {
     const packageText = readTextFile(packagePath);
@@ -466,7 +456,7 @@ function validateFixedFrontendIpcContract(sourceEntries, errors) {
 
 /** 按初始化选择验证固定页面、可选页面、侧栏接线和赞助媒体。 */
 export function validateFrontendInitializationContract(guiRoot, profile, errors, readers) {
-  const { collectOptionalTexts, readBinaryFile, readTextFile } = readers;
+  const { collectOptionalTexts, readBinaryFile, readTextFile, brandManifest = defaultBrandManifest } = readers;
   const sourceRoot = path.join(guiRoot, "src");
   if (!fs.existsSync(sourceRoot)) {
     errors.push("GUI 前端缺少 src 源码目录");
@@ -749,7 +739,13 @@ export function validateFrontendInitializationContract(guiRoot, profile, errors,
 
   const sponsorRoot = path.join(guiRoot, "public", "brand-support", "sponsor");
   if (profile.sponsorPage) {
-    for (const filename of SPONSOR_MEDIA_FILES) {
+    let mediaFiles = [];
+    try {
+      mediaFiles = sponsorMediaFiles(readTextFile(brandManifest));
+    } catch (error) {
+      errors.push(`无法读取品牌媒体清单，不能验证赞助页媒体：${error.message}`);
+    }
+    for (const filename of mediaFiles) {
       const assetPath = path.join(sponsorRoot, filename);
       try {
         readBinaryFile(assetPath);

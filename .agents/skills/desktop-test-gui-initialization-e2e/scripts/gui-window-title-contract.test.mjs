@@ -4,8 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { FIXED_METADATA_LOCALE_RUNTIME_FIXTURE_SOURCE as fixture } from './gui-fixed-ipc-contract.fixture.mjs';
 import { validateFixedIpcRuntimeContract } from './gui-fixed-ipc-runtime-contract.mjs';
-import { withFixture } from './verify-gui-lifecycle-contract.fixture.mjs';
-import { verifyGuiLifecycleContract } from './verify-gui-lifecycle-contract.mjs';
+import { verifyGuiLifecycleContract, withFixture } from './verify-gui-lifecycle-contract.fixture.mjs';
 
 /** 通过真实固定 IPC 入口验证，不能只测一个未被调用的标题 helper。 */
 function errorsFor(source) {

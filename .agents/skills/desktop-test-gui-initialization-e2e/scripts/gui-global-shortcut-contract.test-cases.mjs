@@ -6,12 +6,10 @@ import test from "node:test";
 import {
   disableTrayAndSingleInstance,
   withFixture,
+  verifyGuiLifecycleContract,
   writeInitializationProfile,
 } from "./verify-gui-lifecycle-contract.fixture.mjs";
-import {
-  parseGlobalShortcutContract,
-  verifyGuiLifecycleContract,
-} from "./verify-gui-lifecycle-contract.mjs";
+import { parseGlobalShortcutContract } from "./verify-gui-lifecycle-contract.mjs";
 
 const FIXED_ACTION = {
   id: "show_command_palette",

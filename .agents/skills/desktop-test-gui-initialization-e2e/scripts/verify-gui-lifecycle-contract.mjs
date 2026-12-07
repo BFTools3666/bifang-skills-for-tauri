@@ -115,9 +115,9 @@ function parseArguments(argv) {
     const flag = argv[index];
     const value = argv[index + 1];
     if (!flag?.startsWith("--") || value === undefined) {
-      throw new Error("用法：verify-gui-lifecycle-contract.mjs --root <project-root> --gui-dir <relative-gui-dir>");
+      throw new Error("用法：verify-gui-lifecycle-contract.mjs --root <project-root> --gui-dir <relative-gui-dir> [--react-catalog <registry-candidates.json>] [--brand-manifest <media-manifest.json>]");
     }
-    if (!new Set(["--root", "--gui-dir"]).has(flag) || values.has(flag)) {
+    if (!new Set(["--root", "--gui-dir", "--react-catalog", "--brand-manifest"]).has(flag) || values.has(flag)) {
       throw new Error(`未知或重复参数：${flag}`);
     }
     values.set(flag, value);
@@ -125,7 +125,8 @@ function parseArguments(argv) {
   if (!values.has("--root") || !values.has("--gui-dir")) {
     throw new Error("必须同时提供 --root 与 --gui-dir");
   }
-  return { root: values.get("--root"), guiDir: values.get("--gui-dir") };
+  return { root: values.get("--root"), guiDir: values.get("--gui-dir"), reactCatalog: values.get("--react-catalog"),
+    brandManifest: values.get("--brand-manifest") };
 }
 
 /** 确认目标是普通文件，并以严格 UTF-8 读取。 */
@@ -657,7 +658,7 @@ function validateTrayRuntimeContract(sourceTexts, errors) {
 }
 
 /** 验证生成项目中的可选页面、侧栏、单实例、托盘、回归测试与本地化资源。 */
-export function verifyGuiLifecycleContract(rootInput, guiInput) {
+export function verifyGuiLifecycleContract(rootInput, guiInput, { reactCatalog, brandManifest } = {}) {
   const errors = [];
   let resolved;
   try {
@@ -762,11 +763,12 @@ export function verifyGuiLifecycleContract(rootInput, guiInput) {
       guiRoot,
       profile,
       errors,
-      { collectOptionalTexts, readBinaryFile, readTextFile },
+      { collectOptionalTexts, readBinaryFile, readTextFile, brandManifest },
     );
     validateRustOnlyDesktopCapabilities(guiRoot, profile, errors, {
       collectOptionalTexts,
       readTextFile,
+      reactCatalog,
     });
     validateReleaseNotesRuntimeContract(
       guiRoot,
@@ -791,7 +793,7 @@ function main() {
     console.error(`ERROR: ${error.message}`);
     return 2;
   }
-  const errors = verifyGuiLifecycleContract(inputs.root, inputs.guiDir);
+  const errors = verifyGuiLifecycleContract(inputs.root, inputs.guiDir, { reactCatalog: inputs.reactCatalog, brandManifest: inputs.brandManifest });
   if (errors.length > 0) {
     for (const error of errors) {
       console.error(`ERROR: ${error}`);

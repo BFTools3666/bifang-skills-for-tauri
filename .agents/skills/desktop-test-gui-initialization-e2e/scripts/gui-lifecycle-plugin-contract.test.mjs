@@ -7,8 +7,8 @@ import {
   disableTrayAndSingleInstance,
   withFixture,
   writeInitializationProfile,
+  verifyGuiLifecycleContract,
 } from "./verify-gui-lifecycle-contract.fixture.mjs";
-import { verifyGuiLifecycleContract } from "./verify-gui-lifecycle-contract.mjs";
 
 function enableFixedShortcut(root) {
   writeInitializationProfile(root, {

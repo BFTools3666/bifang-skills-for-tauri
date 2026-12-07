@@ -2,8 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { nativeLinuxTriple, normalizeTauriDeb } from './normalize_tauri_deb.mjs';
-import { runOwnedCommand } from './tauri_deb_process.mjs';
+import { assertLinuxGnu, normalizeTauriDeb } from './normalize_tauri_deb.mjs';
 import { sharedWorkspace } from '../../bifang-tauri-rust-core/scripts/workspace.mjs';
 import { parseReleaseMetadataArray, projectCargoManifest } from '../../desktop-test-gui-initialization-e2e/scripts/cargo-platforms.mjs';
 
@@ -35,7 +34,7 @@ export async function ship({ root, target, stage = 'release', skillResource }) {
   if (!cwd.startsWith(root + path.sep) || !fs.lstatSync(path.join(cwd, 'package.json')).isFile() ||
       !fs.lstatSync(overlay).isFile()) throw new Error('Tauri 发布资源映射或前端清单缺失');
   const cargoResource = skillResource('rust.core', 'scripts/cargo_device_config.mjs');
-  const { resolveCargoDeviceTarget } = await import(cargoResource.href);
+  const { resolveCargoDeviceTarget, rustHostTriple } = await import(cargoResource.href);
   const cargoManifest = path.relative(root, member.manifest_path).split(path.sep).join('/');
   const buildDirectory = path.relative(root, native).split(path.sep).join('/') || '.';
   const artifactRoot = resolveCargoDeviceTarget({ projectRoot: root, manifestPath: member.manifest_path, buildDirectory: native });
@@ -53,7 +52,7 @@ export async function ship({ root, target, stage = 'release', skillResource }) {
     cargo: { manifestPath: cargoManifest, buildDirectory } };
   if (target !== 'linux') return route;
 
-  const triple = nativeLinuxTriple((await runOwnedCommand('rustc', ['-vV'], { cwd: native })).stdout);
+  const triple = assertLinuxGnu(rustHostTriple(native));
   const { assertDependencyLocks } = await import(skillResource('rust.dependency-review', 'scripts/project_lock_policy.mjs').href);
   const { policy } = assertDependencyLocks(root, { rustTestManifests: [cargoManifest], guiRoot: path.relative(root, cwd) });
   args.push('--ci', '--no-sign', '--target', triple);

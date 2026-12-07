@@ -6,19 +6,21 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 
 import {
+  BRAND_MANIFEST,
+  REACT_CATALOG,
   SCRIPT,
   createTrayPng,
   disableTrayAndSingleInstance,
   withFixture,
   writeInitializationProfile,
+  verifyGuiLifecycleContract,
 } from "./verify-gui-lifecycle-contract.fixture.mjs";
 import { registerGlobalShortcutContractTests } from "./gui-global-shortcut-contract.test-cases.mjs";
-import { verifyGuiLifecycleContract } from "./verify-gui-lifecycle-contract.mjs";
 
 test("accepts a complete single-instance and tray lifecycle contract", () => {
   withFixture(({ root }) => {
     assert.deepEqual(verifyGuiLifecycleContract(root, "sample_gui"), []);
-    const result = spawnSync(process.execPath, [SCRIPT, "--root", root, "--gui-dir", "sample_gui"], {
+    const result = spawnSync(process.execPath, [SCRIPT, "--root", root, "--gui-dir", "sample_gui", "--react-catalog", REACT_CATALOG, "--brand-manifest", BRAND_MANIFEST], {
       encoding: "utf8",
     });
     assert.equal(result.status, 0, result.stderr);

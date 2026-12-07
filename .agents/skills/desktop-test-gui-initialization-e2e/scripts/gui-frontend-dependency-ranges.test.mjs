@@ -4,8 +4,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { isTypeScriptRangeCompatible, validateFrontendTypeScriptRange } from "./gui-frontend-dependency-ranges.mjs";
-import { withFixture } from "./verify-gui-lifecycle-contract.fixture.mjs";
-import { verifyGuiLifecycleContract } from "./verify-gui-lifecycle-contract.mjs";
+import { verifyGuiLifecycleContract, withFixture } from "./verify-gui-lifecycle-contract.fixture.mjs";
 
 /** 当前登记只用于构造独立的语义输入，不读取锁文件或调用包管理器。 */
 function catalog() {

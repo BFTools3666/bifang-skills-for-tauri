@@ -3,8 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { withFixture } from "./verify-gui-lifecycle-contract.fixture.mjs";
-import { verifyGuiLifecycleContract } from "./verify-gui-lifecycle-contract.mjs";
+import { verifyGuiLifecycleContract, withFixture } from "./verify-gui-lifecycle-contract.fixture.mjs";
 
 /** 设置真实目标元数据并移除完整图标点击分支，保留菜单与关闭生命周期。 */
 function menuOnlyFixture(root, guiRoot, platforms) {

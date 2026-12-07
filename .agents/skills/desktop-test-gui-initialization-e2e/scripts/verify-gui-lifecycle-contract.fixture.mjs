@@ -16,12 +16,30 @@ import {
   FIXED_METADATA_LOCALE_RUNTIME_FIXTURE_SOURCE,
   writeFixedFrontendIpcFixture,
 } from "./gui-fixed-ipc-contract.fixture.mjs";
+import { verifyGuiLifecycleContract as verifyContract } from "./verify-gui-lifecycle-contract.mjs";
 import {
   NOTIFICATION_RUNTIME_FIXTURE_SOURCE,
   withManagedNotificationWorker,
 } from "./gui-notification-runtime-contract.fixture.mjs";
 
 export const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "verify-gui-lifecycle-contract.mjs");
+
+/** react.foundation 共用 TypeScript 候选的最小登记，测试不依赖同级能力包源码。 */
+export const REACT_CATALOG = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "gui-react-catalog-")), "registry-candidates.json");
+fs.writeFileSync(REACT_CATALOG, JSON.stringify({ npm: {
+  typescript: { version: "6.0.3", dependencyRange: ">=6.0.3 <6.1.0" },
+  "typescript-eslint": { peerDependencies: { typescript: ">=4.8.4 <6.1.0" } },
+} }));
+const SPONSOR_MEDIA = ["arrow.png", "bg.jpg", "icon1.png", "icon2.png", "icon3.png", "icon4.png",
+  "img1.png", "img2.png", "img3.png", "pay1.png", "pay2.png", "select.png"];
+/** ui.brand-support 媒体清单的最小形状，只列出赞助页实际需要的文件。 */
+export const BRAND_MANIFEST = path.join(path.dirname(REACT_CATALOG), "media-manifest.json");
+fs.writeFileSync(BRAND_MANIFEST, JSON.stringify({ assets: SPONSOR_MEDIA.map((name) => ({ bundlePath: "sponsor/" + name })) }));
+process.once("exit", () => fs.rmSync(path.dirname(REACT_CATALOG), { recursive: true, force: true }));
+
+export function verifyGuiLifecycleContract(root, guiDir) {
+  return verifyContract(root, guiDir, { reactCatalog: REACT_CATALOG, brandManifest: BRAND_MANIFEST });
+}
 
 /** 计算 PNG chunk 的 CRC-32，保持测试夹具也是可被真实解码器读取的图片。 */
 function crc32(buffer) {
@@ -254,20 +272,7 @@ export function AboutPageTemplate({ releaseNotesLoader = loadBundledReleaseNotes
     path.join(sourceRoot, "ReleaseNotesResource.test.ts"),
     'test("loads the packaged document through the narrow Tauri command", () => assert(true));\ntest("shows a bounded release notes load failure and retries from its own control", () => assert(true));\n',
   );
-  for (const filename of [
-    "arrow.png",
-    "bg.jpg",
-    "icon1.png",
-    "icon2.png",
-    "icon3.png",
-    "icon4.png",
-    "img1.png",
-    "img2.png",
-    "img3.png",
-    "pay1.png",
-    "pay2.png",
-    "select.png",
-  ]) {
+  for (const filename of SPONSOR_MEDIA) {
     fs.writeFileSync(path.join(guiRoot, "public", "brand-support", "sponsor", filename), "fixture");
   }
 }
