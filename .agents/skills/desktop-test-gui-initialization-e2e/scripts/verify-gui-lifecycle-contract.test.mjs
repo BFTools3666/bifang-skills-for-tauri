@@ -632,7 +632,7 @@ test("accepts table-form Cargo dependencies and MenuItem with_id", () => {
   withFixture(({ root, guiRoot }) => {
     fs.writeFileSync(
       path.join(root, "Cargo.toml"),
-      `[workspace]\nmembers = ["sample_gui/src-tauri"]\n\n[workspace.metadata.bifang-harness]\ninterfaces = ["gui"]\ngui-framework = "tauri"\ntarget-platforms = ["macos"]\n\n[workspace.dependencies.mac-usernotifications]\nversion = "0.3.1"\n\n[workspace.dependencies.tauri]\nversion = "2.12.7"\nfeatures = ["tray-icon"]\n\n[workspace.dependencies.tauri-plugin-autostart]\nversion = "2.7.0"\n\n[workspace.dependencies.tauri-plugin-deep-link]\nversion = "2.6.3"\n\n[workspace.dependencies.tauri-plugin-global-shortcut]\nversion = "2.4.1"\n\n[workspace.dependencies.tauri-plugin-notification]\nversion = "2.8.1"\n\n[workspace.dependencies.tauri-plugin-opener]\nversion = "2.7.3"\n\n[workspace.dependencies.tauri-plugin-os]\nversion = "2.4.0"\n\n[workspace.dependencies.tauri-plugin-single-instance]\nversion = "2.5.5"\nfeatures = ["deep-link"]\n\n[workspace.dependencies.tauri-plugin-window-state]\nversion = "2.5.0"\n\n[workspace.dependencies.tokio]\nversion = "1.0.0"\nfeatures = ["macros", "rt", "fs", "sync"]\n\n[workspace.dependencies.serde]\nversion = "1.0.0"\n\n[workspace.dependencies.serde_json]\nversion = "1.0.0"\n`,
+      `[workspace]\nmembers = ["sample_gui/src-tauri"]\n\n[workspace.metadata.bifang-harness]\ninterfaces = ["gui"]\ngui-framework = "tauri"\ntarget-platforms = ["macos"]\n\n[workspace.dependencies.mac-usernotifications]\nversion = "0.3.1"\n\n[workspace.dependencies.tauri]\nversion = "2.12.7"\nfeatures = ["tray-icon"]\n\n[workspace.dependencies.tauri-plugin-autostart]\nversion = "2.7.0"\n\n[workspace.dependencies.tauri-plugin-deep-link]\nversion = "2.6.3"\n\n[workspace.dependencies.tauri-plugin-global-shortcut]\nversion = "2.4.1"\n\n[workspace.dependencies.tauri-plugin-notification]\nversion = "2.8.1"\n\n[workspace.dependencies.tauri-plugin-opener]\nversion = "2.7.3"\n\n[workspace.dependencies.tauri-plugin-os]\nversion = "2.4.0"\n\n[workspace.dependencies.tauri-plugin-single-instance]\nversion = "2.5.5"\nfeatures = ["deep-link"]\n\n[workspace.dependencies.tauri-plugin-window-state]\nversion = "2.5.1"\n\n[workspace.dependencies.tokio]\nversion = "1.0.0"\nfeatures = ["macros", "rt", "fs", "sync"]\n\n[workspace.dependencies.serde]\nversion = "1.0.0"\n\n[workspace.dependencies.serde_json]\nversion = "1.0.0"\n`,
     );
     fs.writeFileSync(
       path.join(guiRoot, "src-tauri", "Cargo.toml"),
@@ -640,7 +640,7 @@ test("accepts table-form Cargo dependencies and MenuItem with_id", () => {
     );
     fs.appendFileSync(
       path.join(root, "Cargo.toml"),
-      '\n[workspace.dependencies.tauri-plugin-dialog]\nversion = "2.8.4"\n',
+      '\n[workspace.dependencies.tauri-plugin-dialog]\nversion = "2.9.0"\n',
     );
     fs.appendFileSync(
       path.join(guiRoot, "src-tauri", "Cargo.toml"),

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-11-30",
+  "checkedOn": "2026-12-07",
   "scope": "Stable candidates specific to the Tauri host. Shared Rust candidates are maintained by rust.dependency-review.",
   "constraints": {
     "rustMsrv": "1.100.0"
@@ -32,10 +32,10 @@
       "source": "https://crates.io/api/v1/crates/tauri-plugin-deep-link/2.6.3"
     },
     "tauri-plugin-dialog": {
-      "version": "2.8.4",
-      "latestStable": "2.8.4",
-      "declaredRustVersion": "1.90",
-      "source": "https://crates.io/api/v1/crates/tauri-plugin-dialog/2.8.4"
+      "version": "2.9.0",
+      "latestStable": "2.9.0",
+      "declaredRustVersion": "1.94",
+      "source": "https://crates.io/api/v1/crates/tauri-plugin-dialog/2.9.0"
     },
     "tauri-plugin-global-shortcut": {
       "version": "2.4.1",
@@ -68,10 +68,10 @@
       "source": "https://crates.io/api/v1/crates/tauri-plugin-single-instance/2.5.5"
     },
     "tauri-plugin-window-state": {
-      "version": "2.5.0",
-      "latestStable": "2.5.0",
-      "declaredRustVersion": "1.90",
-      "source": "https://crates.io/api/v1/crates/tauri-plugin-window-state/2.5.0"
+      "version": "2.5.1",
+      "latestStable": "2.5.1",
+      "declaredRustVersion": "1.94",
+      "source": "https://crates.io/api/v1/crates/tauri-plugin-window-state/2.5.1"
     }
   }
 }

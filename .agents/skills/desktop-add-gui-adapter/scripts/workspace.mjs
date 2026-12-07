@@ -53,13 +53,14 @@ export function inspectBackend({ root }) {
   return { connected: Boolean(exists), baseUrls, sources };
 }
 
-/** 按完整地址表生成 backend.config.json 并同步 CSP。 */
+/** 按完整地址表生成 backend.config.json 并增量同步 CSP（保留自定义策略）。 */
 export function renderBackend({ root, baseUrls }) {
   const gui = guiDirectory(root);
   if (!gui) throw new Error('Tauri 成员缺少 ' + tauriConfig);
+  const previous = inspectBackend({ root })?.baseUrls ?? {};
   const config = JSON.parse(fs.readFileSync(path.join(root, gui, tauriConfig), 'utf8'));
   const { csp, devCsp, ...security } = config.app?.security ?? {};
-  config.app = { ...config.app, security: { ...security, ...backendSecurity(baseUrls) } };
+  config.app = { ...config.app, security: { ...security, ...backendSecurity(baseUrls, { csp, devCsp }, previous) } };
   return [
     { path: gui + '/' + backendConfig, content: json(baseUrls) },
     { path: gui + '/' + tauriConfig, content: json(config) },
@@ -72,9 +73,9 @@ const json = value => JSON.stringify(value, null, 2) + '\n';
 const bundleIcons = ['32x32.png', 'icon.icns', 'icon.ico'];
 const crates = {
   tauri: '~2.13.0', 'tauri-build': '2.8.0', 'tauri-plugin-os': '2.4.0',
-  'tauri-plugin-window-state': '2.5.0', 'tauri-plugin-dialog': '2.8.4',
+  'tauri-plugin-window-state': '2.5.1', 'tauri-plugin-dialog': '2.9.0',
   'tauri-plugin-single-instance': '2.5.5', 'tauri-plugin-deep-link': '2.6.3',
-  serde: '1.0.229', serde_json: '1.0.154',
+  serde: '1.0.229', serde_json: '1.0.157',
 };
 const dependencies = [
   'react', 'react-dom', '@mantine/core', '@mantine/hooks', '@tabler/icons-react', '@tanstack/react-router',
@@ -120,9 +121,14 @@ function renderNative({ projectId, nameZh, nameEn }, profile, scheme) {
   return formatted.stdout;
 }
 
-function memberManifest(projectId, plugins) {
+function memberManifest(projectId, plugins, deep) {
   const name = projectId + '_gui';
-  const deps = [projectId + '_core', 'tauri', 'serde', 'serde_json', ...plugins].map(key => key + '.workspace = true');
+  const deps = [projectId + '_core', 'tauri', 'serde', 'serde_json', ...plugins].map(key => {
+    if (key === 'tauri-plugin-single-instance' && deep) {
+      return key + ' = { workspace = true, features = ["deep-link"] }';
+    }
+    return key + '.workspace = true';
+  });
   return [
     '[package]', 'name = "' + name + '"', 'version.workspace = true', 'edition.workspace = true', 'rust-version.workspace = true',
     '', '[build-dependencies]', 'tauri-build.workspace = true', '', '[dependencies]', ...deps, '',
@@ -153,7 +159,7 @@ export async function initialize({ root, identity, options, backend, plan, scaff
       // rfd 的旧 GTK 绑定与 Tauri 2.13 的 GTK 绑定不能共用一个 Cargo 图。
       return name + ' = { version = ' + version + ', default-features = false, features = ["xdg-portal"] }';
     }
-    const features = name === 'serde' ? ['derive'] : name === 'tauri-plugin-single-instance' && deep ? ['deep-link'] : [];
+    const features = name === 'serde' ? ['derive'] : [];
     return name + ' = ' + (features.length ? '{ version = ' + version + ', features = ' + JSON.stringify(features) + ' }' : version);
   });
   const mirrorFiles = [gui + '/package.json', member + '/tauri.conf.json'];
@@ -185,7 +191,7 @@ export async function initialize({ root, identity, options, backend, plan, scaff
     [gui + '/src/style.css', source('style.css')],
     [gui + '/src/identity.ts', "export const identity: { nameZh: string; nameEn: string; sidebarMode: 'compact' | 'detailed'; logoPath?: string } = " +
       json({ nameZh, nameEn, sidebarMode: profile.sidebar_mode, logoPath }).trimEnd() + ';\n'],
-    [member + '/Cargo.toml', memberManifest(projectId, selectedPlugins)],
+    [member + '/Cargo.toml', memberManifest(projectId, selectedPlugins, deep)],
     [member + '/build.rs', 'fn main() {\n    tauri_build::build();\n}\n'],
     [member + '/src/main.rs', '#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]\n\nfn main() -> tauri::Result<()> {\n    ' + gui + '::run()\n}\n'],
     [member + '/src/lib.rs', renderNative(identity, profile, scheme)],
@@ -193,7 +199,7 @@ export async function initialize({ root, identity, options, backend, plan, scaff
     [member + '/tauri.release.conf.json', json({ bundle: { resources: { '../../release-notes.json': 'release-notes.json' } } })],
     [member + '/capabilities/main.json', json({ identifier: 'main', windows: ['main'], permissions: ['core:default', 'dialog:default'] })],
     ['docs/GUI_APP_PROFILE.md', '# ' + nameZh + ' 桌面配置\n\n' + nameEn + '\n\n' +
-      '\x60\x60\x60gui-initialization-config\n' + Object.entries(profile).map(([key, value]) => key + ': ' + value).join('\n') + '\n\x60\x60\x60\n'],
+      '\x60\x60\x60gui-initialization-config\n' + Object.entries(profile).map(([key, value]) => key + ' = ' + value).join('\n') + '\n\x60\x60\x60\n'],
   ]);
   if (serverMode !== 'none') {
     files.set(gui + '/backend.config.json', json(baseUrls));

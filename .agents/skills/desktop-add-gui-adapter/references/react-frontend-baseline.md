@@ -16,27 +16,27 @@
 
 实施适配器时为每个直接包声明满足实际 API、Node.js、Tauri WebView、平台和安全约束的最低兼容稳定范围。`dependencies`/`devDependencies` 使用带完整三段下界的 caret（例如 `^1.2.3`），或上游官方明确支持的兼容范围；禁止裸精确版本、`latest`、tag、通配符和无下界范围。确需因上游缺陷或互操作约束精确固定时，先记录硬规则例外与解除条件。
 
-截至 2026-11-30，当前经 registry 元数据、peer 与 engine 筛选的 GUI 前端候选完整三段下界如下；在真实 GUI 下游完成最低 Node.js/pnpm、lowest-direct 解析、类型检查、非空测试与生产构建前保持 `Unverified`。实际通过后才可成为该项目的兼容下界；写入 `package.json` 时保留表内兼容范围；存在官方 peer 上界的包必须显式保留该上界，不得扩张为 caret 或改成精确锁定：
+截至 2026-12-07，当前经 registry 元数据、peer 与 engine 筛选的 GUI 前端候选完整三段下界如下；在真实 GUI 下游完成最低 Node.js/pnpm、lowest-direct 解析、类型检查、非空测试与生产构建前保持 `Unverified`。实际通过后才可成为该项目的兼容下界；写入 `package.json` 时保留表内兼容范围；存在官方 peer 上界的包必须显式保留该上界，不得扩张为 caret 或改成精确锁定：
 
 | 直接包 | 最低兼容范围 |
 |---|---|
 | `@tauri-apps/api` | `>=2.13.0 <2.14.0` |
-| `@tauri-apps/plugin-dialog` | `^2.8.4` |
+| `@tauri-apps/plugin-dialog` | `^2.9.0` |
 | `react` / `react-dom` | `^19.3.1` |
-| `@mantine/core` / `@mantine/hooks` | `^9.8.3` |
-| `@tabler/icons-react` | `^3.54.0` |
-| `@tanstack/react-router` | `^1.170.46` |
-| `@tanstack/router-plugin` | `^1.170.0` |
-| `@tanstack/react-query` | `^5.108.4` |
-| `jotai` | `^3.0.2` |
-| `i18next` | `^27.2.10` |
+| `@mantine/core` / `@mantine/hooks` | `^9.9.0` |
+| `@tabler/icons-react` | `^3.55.0` |
+| `@tanstack/react-router` | `^1.171.0` |
+| `@tanstack/router-plugin` | `^1.170.1` |
+| `@tanstack/react-query` | `^5.108.5` |
+| `jotai` | `^3.1.0` |
+| `i18next` | `^27.2.11` |
 | `react-i18next` | `^18.0.3` |
-| `vite` | `^8.4.0` |
-| `@vitejs/plugin-react` | `^6.3.0` |
+| `vite` | `^8.4.1` |
+| `@vitejs/plugin-react` | `^6.3.1` |
 | `typescript` | `>=6.0.3 <6.1.0` |
 | `eslint` | `^10.16.0` |
 | `typescript-eslint` | `^8.74.0` |
-| `prettier` | `^3.10.1` |
+| `prettier` | `^3.10.2` |
 | `vitest` | `^5.1.2` |
 | `@types/react` | `^19.3.3` |
 | `@types/react-dom` | `^19.3.0` |
@@ -44,7 +44,7 @@
 | `@testing-library/dom` | `^10.4.2` |
 | `@testing-library/react` | `^16.3.3` |
 | `@testing-library/jest-dom` | `^8.0.0` |
-| `@testing-library/user-event` | `^14.6.13` |
+| `@testing-library/user-event` | `^14.6.14` |
 | `jsdom` | `^31.0.1` |
 | `@tauri-apps/cli` | `>=2.13.0 <2.14.0` |
 
@@ -58,7 +58,7 @@
 
 新增或提高直接下界时，在临时副本的 `pnpm-workspace.yaml` 中设置 `resolutionMode: lowest-direct`，于声明的最低 Node.js/pnpm 环境运行受影响的类型检查、非空单元测试与生产构建。最低版本解析只用于证明下界；正常安装可选择范围内较新的稳定版本。缺省锁策略下本地锁文件不进入 Git；已有下游显式选择 `tracked` 时跟踪 GUI 根锁文件。
 
-2026-11-30 兼容筛选保留 TypeScript `>=6.0.3 <6.1.0`：`^6.0.3` 会允许 6.1+，因此不能表达当前 `typescript-eslint@8.74.0` 的 `<6.1.0` peer；初始化构建前直接检查实际 package 声明的完整范围，不能只验证锁中碰巧安装的 6.0.3。TypeScript 7.0.2 同样不满足该 peer。同日将 `engines.node` 对齐至 Node.js 24 LTS 最新 `^24.22.3 || >=26.0.0`，随之升级 Vitest 5.1.2、jsdom 31.0.1 与 `@testing-library/jest-dom 8.0.0`（要求 `vitest >=5 <6`，三者必须成套）。`@types/node` 使用最新 24.x（24.19.4）约束最低运行时可调用的 API；不能据 26.x 类型可安装就假设 Node.js 24 支持对应新 API。`@tabler/icons-react 3.54.0` 发布未满 pnpm 默认最小发布时长时，下游正常安装需在 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 中登记该版本，冻结安装或 `minimumReleaseAgeStrict` 下须等待时长届满。`i18next 27.2.10` 与 `react-i18next 18.0.3` 需成套升级并均满足 `Node >=22` 与 React 19。Jotai 3.0.2 的公共 atom/store/Provider 用法已按当前模板核对；不使用 v3 删除的 atomFamily、loadable、setSelf。完整候选元数据与来源见 [registry-candidates.json](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/frontend-registry-candidates.json)。
+2026-11-30 兼容筛选保留 TypeScript `>=6.0.3 <6.1.0`：`^6.0.3` 会允许 6.1+，因此不能表达当前 `typescript-eslint@8.74.0` 的 `<6.1.0` peer；初始化构建前直接检查实际 package 声明的完整范围，不能只验证锁中碰巧安装的 6.0.3。TypeScript 7.0.2 同样不满足该 peer。同日将 `engines.node` 对齐至 Node.js 24 LTS 最新 `^24.22.3 || >=26.0.0`，随之升级 Vitest 5.1.2、jsdom 31.0.1 与 `@testing-library/jest-dom 8.0.0`（要求 `vitest >=5 <6`，三者必须成套）。`@types/node` 使用最新 24.x（24.19.4）约束最低运行时可调用的 API；不能据 26.x 类型可安装就假设 Node.js 24 支持对应新 API。`@tabler/icons-react 3.54.0` 发布未满 pnpm 默认最小发布时长时，下游正常安装需在 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 中登记该版本，冻结安装或 `minimumReleaseAgeStrict` 下须等待时长届满。`i18next 27.2.11` 与 `react-i18next 18.0.3` 需成套升级并均满足 `Node >=22` 与 React 19。Jotai 3.1.0 的公共 atom/store/Provider 用法已按当前模板核对；不使用 v3 删除的 atomFamily、loadable、setSelf。完整候选元数据与来源见 [registry-candidates.json](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/frontend-registry-candidates.json)。
 
 ## 状态所有权
 

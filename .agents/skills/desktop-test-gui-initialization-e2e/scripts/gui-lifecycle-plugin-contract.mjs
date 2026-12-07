@@ -60,8 +60,8 @@ const DEEP_LINK_TEST_NAMES = [
 
 const BASELINE_DEPENDENCIES = [
   ["tauri-plugin-os", "2.4.0", "系统语言"],
-  ["tauri-plugin-window-state", "2.5.0", "窗口状态"],
-  ["tauri-plugin-dialog", "2.8.4", "原生对话框"],
+  ["tauri-plugin-window-state", "2.5.1", "窗口状态"],
+  ["tauri-plugin-dialog", "2.9.0", "原生对话框"],
 ];
 
 const CONDITIONAL_DEPENDENCIES = [

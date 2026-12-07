@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-11-30",
+  "checkedOn": "2026-12-07",
   "scope": "Tauri-only frontend packages. Shared React packages, Node.js and pnpm ranges come from react.foundation references/registry-candidates.json.",
   "constraints": {
     "rustMsrv": "1.100.0"
@@ -24,11 +24,11 @@
       "source": "https://registry.npmjs.org/%40tauri-apps%2Fcli/2.13.0"
     },
     "@tauri-apps/plugin-dialog": {
-      "version": "2.8.4",
+      "version": "2.9.0",
       "nodeEngine": null,
       "peerDependencies": {},
       "conditional": false,
-      "source": "https://registry.npmjs.org/%40tauri-apps%2Fplugin-dialog/2.8.4"
+      "source": "https://registry.npmjs.org/%40tauri-apps%2Fplugin-dialog/2.9.0"
     },
     "react-markdown": {
       "version": "10.1.0",

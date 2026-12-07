@@ -41,10 +41,10 @@ test("dialog_dependencies_are_fixed", () => {
         const cargo = path.join(root, "Cargo.toml");
         fs.writeFileSync(
           cargo,
-          fs.readFileSync(cargo, "utf8").replace('tauri-plugin-dialog = "2.8.4"\n', ""),
+          fs.readFileSync(cargo, "utf8").replace('tauri-plugin-dialog = "2.9.0"\n', ""),
         );
       },
-      pattern: /根 \[workspace\.dependencies\].*"2\.8\.4".*tauri-plugin-dialog/u,
+      pattern: /根 \[workspace\.dependencies\].*"2\.9\.0".*tauri-plugin-dialog/u,
     },
     {
       mutate(_root, guiRoot) {
@@ -65,23 +65,23 @@ test("dialog_dependencies_are_fixed", () => {
         fs.writeFileSync(
           cargo,
           fs.readFileSync(cargo, "utf8").replace(
-            'tauri-plugin-dialog = "2.8.4"',
+            'tauri-plugin-dialog = "2.9.0"',
             'tauri-plugin-dialog = "2.7.2"',
           ),
         );
       },
-      pattern: /"2\.8\.4".*tauri-plugin-dialog/u,
+      pattern: /"2\.9\.0".*tauri-plugin-dialog/u,
     },
     {
       mutate(_root, guiRoot) {
         fs.writeFileSync(
           path.join(guiRoot, "package.json"),
           JSON.stringify({
-            devDependencies: { "@tauri-apps/plugin-dialog": "^2.8.4" },
+            devDependencies: { "@tauri-apps/plugin-dialog": "^2.9.0" },
           }),
         );
       },
-      pattern: /dependencies 生产直依赖 @tauri-apps\/plugin-dialog = \^2\.8\.4/u,
+      pattern: /dependencies 生产直依赖 @tauri-apps\/plugin-dialog = \^2\.9\.0/u,
     },
   ];
   for (const { mutate, pattern } of cases) {
@@ -661,7 +661,7 @@ test("rejects WebView opener JS package, opener ACL, and disabled opener residua
       path.join(guiRoot, "package.json"),
       JSON.stringify({
         dependencies: {
-          "@tauri-apps/plugin-dialog": "^2.8.4",
+          "@tauri-apps/plugin-dialog": "^2.9.0",
           "@tauri-apps/plugin-opener": "^2.7.3",
         },
         devDependencies: { typescript: ">=6.0.3 <6.1.0", "typescript-eslint": "^8.74.0" },
