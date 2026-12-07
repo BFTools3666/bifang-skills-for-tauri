@@ -75,7 +75,7 @@
     },
     {
       "id": "tauri.adapter",
-      "keywords": ["Tauri 2", "桌面应用", "WebView", "IPC", "桌面初始化"],
+      "keywords": ["Tauri 2", "桌面应用", "WebView", "IPC", "桌面初始化", "CSP", "内容安全策略", "capabilities", "命令权限"],
       "title": "Tauri 2 桌面适配器",
       "phase": "implement",
       "skill": ".agents/skills/desktop-add-gui-adapter/SKILL.md",
@@ -284,7 +284,7 @@
     },
     {
       "id": "tauri.package",
-      "keywords": ["DMG", "NSIS", "AppImage", "Debian", "安装包"],
+      "keywords": ["DMG", "NSIS", "AppImage", "Debian", "安装包", "代码签名", "code signing", "公证", "notarization", "stapling"],
       "title": "Tauri 本机安装包",
       "phase": "deliver",
       "skill": ".agents/skills/desktop-build-tauri-local-install/SKILL.md",
