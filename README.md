@@ -1,5 +1,7 @@
 # bifang-skills-for-tauri
 
+应用更新和整包升级使用随适配器安装的 [`tauri.app-update`](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/bifang-tauri-app-update/SKILL.md)。
+
 Tauri 2 桌面适配器、宿主插件、React 壳层、支持页与本地包。用 [Harness 能力地图](https://github.com/BFTools3666/bifang-harness/blob/main/CAPABILITIES.md) 选择 `tauri.adapter` 或专项 ID，按 [适配器 Skill](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/SKILL.md) 将完整计划转成桌面 profile。宿主、前端及测试资源位于各自的 Skill 目录。
 
 适配器加载 [共用 Rust](https://github.com/BFTools3666/bifang-skills-for-rust) 和 [共用 React](https://github.com/BFTools3666/bifang-skills-for-react)，并提供 Tauri 的宿主接线、IPC、插件权限和前端兼容要求。界面规范与品牌资料由 Harness 内置 `ui.*` 提供。

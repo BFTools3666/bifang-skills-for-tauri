@@ -7,6 +7,7 @@ import { sharedWorkspace } from '../../bifang-tauri-rust-core/scripts/workspace.
 import { parseReleaseMetadataArray, projectCargoManifest } from '../../desktop-test-gui-initialization-e2e/scripts/cargo-platforms.mjs';
 
 const host = { darwin: 'macos', win32: 'windows', linux: 'linux' };
+const installerConfig = fileURLToPath(new URL('../references/installer-only.conf.json', import.meta.url));
 const bundles = {
   macos: [{ name: 'dmg', extension: '.dmg' }],
   windows: [{ name: 'nsis', extension: '.exe' }],
@@ -48,6 +49,7 @@ export async function ship({ root, target, stage = 'release', skillResource }) {
     }
     args.push('--config', path.relative(cwd, testConfig).split(path.sep).join('/'));
   }
+  args.push('--config', installerConfig);
   const route = { command: 'pnpm', cwd, args, target, artifactRoot, requiresReleaseNotes: true,
     cargo: { manifestPath: cargoManifest, buildDirectory } };
   if (target !== 'linux') return route;

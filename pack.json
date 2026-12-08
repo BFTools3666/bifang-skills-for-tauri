@@ -92,7 +92,8 @@
         "tauri.window-state",
         "tauri.dialog",
         "tauri.support-surfaces",
-        "tauri.package"
+        "tauri.package",
+        "tauri.app-update"
       ],
       "conflicts": [
         "nsh.adapter"
@@ -268,6 +269,14 @@
         "tauri.adapter",
         "react.i18n"
       ]
+    },
+    {
+      "id": "tauri.app-update",
+      "keywords": ["Tauri 应用更新", "整包升级", "安装包更新", "在线更新", "强制升级", "tauri-plugin-updater", "application update"],
+      "title": "Tauri 应用更新与整包",
+      "phase": "implement",
+      "skill": ".agents/skills/bifang-tauri-app-update/SKILL.md",
+      "requires": ["tauri.adapter"]
     },
     {
       "id": "tauri.verify",

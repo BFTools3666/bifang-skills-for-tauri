@@ -16,3 +16,5 @@ description: 维护当前 Tauri 项目的 Builder、前端、共享核心接线�
 使用项目能力地图中的 `ui.identity` 准备 Logo 和平台图标。在实际 Tauri 配置中复核 `bundle.icon`、页面的 Logo 路径和已启用托盘的图标引用。
 
 项目启用列表能力时，从本地能力地图打开 `tauri.list-view`，使用随附的 Mantine 样板实施桌面列表与表格。
+
+涉及联机应用更新、整包或更新插件时，从本地能力地图加载 `tauri.app-update`，用已发布宿主确认实际更新能力。
