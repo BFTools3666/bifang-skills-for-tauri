@@ -1,0 +1,6 @@
+[
+  {
+    "file": "SKILL.md",
+    "triggers": ["应用更新", "在线更新", "整包升级", "安装包更新", "强制升级", "强更", "OTA", "tauri-plugin-updater", "application update"]
+  }
+]

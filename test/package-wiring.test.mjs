@@ -35,7 +35,7 @@ test('uses a Windows-safe relative overlay and the actual Cargo member for targe
   const root = path.join(scratch, 'project with spaces');
   const native = 'sample_gui/src-tauri';
   const manifest = write(root, native + '/Cargo.toml', '');
-  write(root, native + '/tauri.release.conf.json', '{}');
+  write(root, native + '/tauri.release.conf.json', JSON.stringify({ bundle: { createUpdaterArtifacts: true } }));
   write(root, 'sample_gui/package.json', '{}');
 
   const workspace = { facts: { 'project-id': 'sample', 'target-platforms': [target] },
@@ -54,6 +54,11 @@ test('uses a Windows-safe relative overlay and the actual Cargo member for targe
   write(root, native + '/tauri.test.conf.json', '{}');
   const testRoute = await ship(request);
   assert.deepEqual(testRoute.args.slice(5, 9), ['--config', 'src-tauri/tauri.release.conf.json', '--config', 'src-tauri/tauri.test.conf.json']);
+  for (const build of [route, testRoute]) {
+    const installerOverlay = build.args[build.args.lastIndexOf('--config') + 1];
+    assert.deepEqual(JSON.parse(fs.readFileSync(installerOverlay, 'utf8')), { bundle: { createUpdaterArtifacts: false } });
+    assert.equal(build.args.includes('--no-sign'), target === 'linux');
+  }
   assert.equal(route.artifactRoot, artifactRoot);
   assert.deepEqual(route.cargo, { manifestPath: native + '/Cargo.toml', buildDirectory: native });
   assert.equal(route.requiresReleaseNotes, true);
