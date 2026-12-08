@@ -193,6 +193,8 @@ export async function initialize({ root, identity, options, backend, plan, scaff
       json({ nameZh, nameEn, sidebarMode: profile.sidebar_mode, logoPath }).trimEnd() + ';\n'],
     [member + '/Cargo.toml', memberManifest(projectId, selectedPlugins, deep)],
     [member + '/build.rs', 'fn main() {\n    tauri_build::build();\n}\n'],
+    // tauri-build 在 cargo check/test 时生成 gen/schemas，与官方模板一样不纳入版本库。
+    [member + '/.gitignore', '/gen/schemas\n'],
     [member + '/src/main.rs', '#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]\n\nfn main() -> tauri::Result<()> {\n    ' + gui + '::run()\n}\n'],
     [member + '/src/lib.rs', renderNative(identity, profile, scheme)],
     [member + '/tauri.conf.json', json(config)],
