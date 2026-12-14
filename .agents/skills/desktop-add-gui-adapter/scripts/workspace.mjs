@@ -188,6 +188,7 @@ export async function initialize({ root, identity, options, backend, plan, scaff
     [gui + '/vite.config.ts', source(serverMode === 'none' ? 'vite.config.ts' : 'vite-backend.config.ts')],
     [gui + '/tsconfig.json', source('tsconfig.json')],
     [gui + '/src/main.tsx', source('main.tsx')],
+    [gui + '/src/startup-language.ts', source('startup-language.ts')],
     [gui + '/src/style.css', source('style.css')],
     [gui + '/src/identity.ts', "export const identity: { nameZh: string; nameEn: string; sidebarMode: 'compact' | 'detailed'; logoPath?: string } = " +
       json({ nameZh, nameEn, sidebarMode: profile.sidebar_mode, logoPath }).trimEnd() + ';\n'],

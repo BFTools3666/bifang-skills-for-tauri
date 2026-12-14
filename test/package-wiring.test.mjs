@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { collectArtifacts, packageTargets, ship } from '../.agents/skills/desktop-build-tauri-local-install/scripts/release.mjs';
 import { publishDebCollection } from '../.agents/skills/desktop-build-tauri-local-install/scripts/tauri_deb_artifacts.mjs';
 
@@ -54,8 +54,15 @@ test('uses a Windows-safe relative overlay and the actual Cargo member for targe
   write(root, native + '/tauri.test.conf.json', '{}');
   const testRoute = await ship(request);
   assert.deepEqual(testRoute.args.slice(5, 9), ['--config', 'src-tauri/tauri.release.conf.json', '--config', 'src-tauri/tauri.test.conf.json']);
+  const expectedOverlay = fileURLToPath(new URL(
+    '../.agents/skills/desktop-build-tauri-local-install/references/installer-only.conf.json', import.meta.url));
   for (const build of [route, testRoute]) {
-    const installerOverlay = build.args[build.args.lastIndexOf('--config') + 1];
+    const overlayIndex = build.args.lastIndexOf('--config') + 1;
+    const installerOverlay = build.args[overlayIndex];
+    assert.equal(installerOverlay, expectedOverlay);
+    if (target !== 'linux') {
+      assert.ok(build.args.every((arg, index) => index === overlayIndex || /^[a-z0-9_:@=./-]+$/iu.test(arg)));
+    }
     assert.deepEqual(JSON.parse(fs.readFileSync(installerOverlay, 'utf8')), { bundle: { createUpdaterArtifacts: false } });
     assert.equal(build.args.includes('--no-sign'), target === 'linux');
   }
@@ -68,8 +75,6 @@ test('uses a Windows-safe relative overlay and the actual Cargo member for targe
     assert.ok(route.args.includes('deb,appimage'));
     assert.equal(route.releaseCandidate, false);
     assert.equal(route.artifactPurpose, 'local-install-test');
-  } else {
-    assert.ok(route.args.every(arg => /^[a-z0-9_:@=./-]+$/iu.test(arg)));
   }
 });
 
