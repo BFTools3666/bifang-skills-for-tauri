@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { initReactI18next, useTranslation } from 'react-i18next';
 import { version } from '../package.json';
 import { identity } from './identity';
+import { restoreLanguage } from './startup-language';
 import './style.css';
 
 type AppMetadata = { applicationName: string; version: string; initialized: boolean; productDefinitionRequired: boolean };
@@ -21,7 +22,7 @@ const translations = {
 };
 await i18next.use(initReactI18next).init({
   resources: { zh: { translation: translations.zh }, en: { translation: translations.en } },
-  lng: localStorage.getItem('bifang-language') ?? await invoke<string>('get_system_locale').catch(() => 'en'),
+  lng: await restoreLanguage(localStorage.getItem('bifang-language'), invoke),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });
