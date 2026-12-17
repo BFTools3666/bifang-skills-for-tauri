@@ -5,6 +5,8 @@ description: 为 Windows、macOS 或 Linux 应用接入 Tauri 2 桌面宿主时�
 
 # 接入 Tauri 2 桌面适配器
 
+窗口隐藏、桥接竞态和多窗口刷新时查[窗口与 IPC 生命周期](references/window-tasks.md)。
+
 用 Harness `load --select tauri.adapter` 加载适配器，从创建详细表单查看 Tauri 的目标平台和可自动初始化的功能。侧栏模式和后端配置由 Harness 表单按成员收集，接线读取 `adapterOptions.tauri`。
 
 读取 [共用 React 标准](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/SKILL.md)、[Tauri 前端接线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/react-frontend-baseline.md) 和 [宿主基线](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/gui-baseline.md)。界面按 [框架视觉标准](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/mantine-ui-guidelines.md) 实施。Linux 专属运行时问题再读 [Linux 宿主](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/linux-runtime.md)。已有应用沿用当前布局、核心 API、权威配置和已声明依赖。
