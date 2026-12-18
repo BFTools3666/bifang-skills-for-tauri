@@ -72,7 +72,7 @@ const source = relative => fs.readFileSync(new URL('../assets/workspace/' + rela
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const bundleIcons = ['32x32.png', 'icon.icns', 'icon.ico'];
 const crates = {
-  tauri: '~2.13.0', 'tauri-build': '2.8.0', 'tauri-plugin-os': '2.4.0',
+  tauri: '~2.13.1', 'tauri-build': '2.8.1', 'tauri-plugin-os': '2.4.0',
   'tauri-plugin-window-state': '2.5.1', 'tauri-plugin-dialog': '2.9.0',
   'tauri-plugin-single-instance': '2.5.5', 'tauri-plugin-deep-link': '2.6.3',
   serde: '1.0.229', serde_json: '1.0.157',

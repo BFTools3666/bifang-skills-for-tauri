@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-07",
+  "checkedOn": "2026-12-18",
   "scope": "Stable candidates specific to the Tauri host. Shared Rust candidates are maintained by rust.dependency-review.",
   "constraints": {
     "rustMsrv": "1.100.0"
@@ -8,16 +8,16 @@
   "verificationBoundary": "Registry metadata and local dependency-admission tests do not establish all target-platform or final-artifact compatibility. Real downstream projects must retain their own verification.",
   "crates": {
     "tauri": {
-      "version": "2.13.0",
-      "latestStable": "2.13.0",
+      "version": "2.13.1",
+      "latestStable": "2.13.1",
       "declaredRustVersion": "1.92",
-      "source": "https://crates.io/api/v1/crates/tauri/2.13.0"
+      "source": "https://crates.io/api/v1/crates/tauri/2.13.1"
     },
     "tauri-build": {
-      "version": "2.8.0",
-      "latestStable": "2.8.0",
+      "version": "2.8.1",
+      "latestStable": "2.8.1",
       "declaredRustVersion": "1.92",
-      "source": "https://crates.io/api/v1/crates/tauri-build/2.8.0"
+      "source": "https://crates.io/api/v1/crates/tauri-build/2.8.1"
     },
     "tauri-plugin-autostart": {
       "version": "2.7.0",
