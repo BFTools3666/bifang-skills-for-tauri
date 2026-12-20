@@ -274,7 +274,7 @@
     },
     {
       "id": "tauri.app-update",
-      "keywords": ["Tauri 应用更新", "整包升级", "安装包更新", "在线更新", "强制升级", "tauri-plugin-updater", "application update"],
+      "keywords": ["Tauri 应用更新", "应用升级", "升级逻辑", "首发整包", "强更", "强制更新", "整包更新", "整包升级", "安装包更新", "在线更新", "强制升级", "tauri-plugin-updater", "application update"],
       "title": "Tauri 应用更新与整包",
       "phase": "implement",
       "skill": ".agents/skills/bifang-tauri-app-update/SKILL.md",
