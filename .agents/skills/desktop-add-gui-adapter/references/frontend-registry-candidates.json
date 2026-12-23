@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-18",
+  "checkedOn": "2026-12-23",
   "scope": "Tauri-only frontend packages. Shared React packages, Node.js and pnpm ranges come from react.foundation references/registry-candidates.json.",
   "constraints": {
     "rustMsrv": "1.100.0"

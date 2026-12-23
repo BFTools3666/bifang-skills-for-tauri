@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-18",
+  "checkedOn": "2026-12-23",
   "scope": "Stable candidates specific to the Tauri host. Shared Rust candidates are maintained by rust.dependency-review.",
   "constraints": {
     "rustMsrv": "1.100.0"

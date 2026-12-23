@@ -16,36 +16,36 @@
 
 实施适配器时为每个直接包声明满足实际 API、Node.js、Tauri WebView、平台和安全约束的最低兼容稳定范围。`dependencies`/`devDependencies` 使用带完整三段下界的 caret（例如 `^1.2.3`），或上游官方明确支持的兼容范围；禁止裸精确版本、`latest`、tag、通配符和无下界范围。确需因上游缺陷或互操作约束精确固定时，先记录硬规则例外与解除条件。
 
-截至 2026-12-18，当前经 registry 元数据、peer 与 engine 筛选的 GUI 前端候选完整三段下界如下；在真实 GUI 下游完成最低 Node.js/pnpm、lowest-direct 解析、类型检查、非空测试与生产构建前保持 `Unverified`。实际通过后才可成为该项目的兼容下界；写入 `package.json` 时保留表内兼容范围；存在官方 peer 上界的包必须显式保留该上界，不得扩张为 caret 或改成精确锁定：
+截至 2026-12-23，当前经 registry 元数据、peer 与 engine 筛选的 GUI 前端候选完整三段下界如下；在真实 GUI 下游完成最低 Node.js/pnpm、lowest-direct 解析、类型检查、非空测试与生产构建前保持 `Unverified`。实际通过后才可成为该项目的兼容下界；写入 `package.json` 时保留表内兼容范围；存在官方 peer 上界的包必须显式保留该上界，不得扩张为 caret 或改成精确锁定：
 
 | 直接包 | 最低兼容范围 |
 |---|---|
 | `@tauri-apps/api` | `>=2.13.0 <2.14.0` |
 | `@tauri-apps/plugin-dialog` | `^2.9.0` |
 | `react` / `react-dom` | `^19.3.1` |
-| `@mantine/core` / `@mantine/hooks` | `^9.9.0` |
-| `@tabler/icons-react` | `^3.55.0` |
+| `@mantine/core` / `@mantine/hooks` | `^9.9.1` |
+| `@tabler/icons-react` | `^3.61.0` |
 | `@tanstack/react-router` | `^1.171.0` |
 | `@tanstack/router-plugin` | `^1.170.1` |
-| `@tanstack/react-query` | `^5.108.5` |
-| `jotai` | `^3.1.0` |
-| `i18next` | `^27.2.11` |
-| `react-i18next` | `^18.0.3` |
-| `vite` | `^8.4.1` |
-| `@vitejs/plugin-react` | `^6.3.1` |
+| `@tanstack/react-query` | `^5.108.9` |
+| `jotai` | `^3.1.1` |
+| `i18next` | `^27.2.16` |
+| `react-i18next` | `^18.0.4` |
+| `vite` | `^8.4.5` |
+| `@vitejs/plugin-react` | `^6.4.0` |
 | `typescript` | `>=6.0.3 <6.1.0` |
-| `eslint` | `^10.16.0` |
-| `typescript-eslint` | `^8.74.0` |
-| `prettier` | `^3.10.2` |
+| `eslint` | `^10.17.0` |
+| `typescript-eslint` | `^8.77.0` |
+| `prettier` | `^3.10.3` |
 | `vitest` | `^5.1.2` |
-| `@types/react` | `^19.3.3` |
+| `@types/react` | `^19.3.4` |
 | `@types/react-dom` | `^19.3.0` |
-| `@types/node` | `^24.19.4` |
+| `@types/node` | `^24.19.5` |
 | `@testing-library/dom` | `^10.4.2` |
 | `@testing-library/react` | `^16.3.3` |
 | `@testing-library/jest-dom` | `^8.0.0` |
-| `@testing-library/user-event` | `^14.6.14` |
-| `jsdom` | `^31.0.1` |
+| `@testing-library/user-event` | `^14.6.15` |
+| `jsdom` | `^31.3.0` |
 | `@tauri-apps/cli` | `>=2.13.1 <2.14.0` |
 
 有列表页时才在对应前端本地依赖中声明 `@dnd-kit/core: ^6.3.1` 与 `@dnd-kit/sortable: ^10.0.0`；无列表页的中性 GUI 不预装。
@@ -54,13 +54,13 @@
 
 `@tauri-apps/plugin-dialog` 是所有 GUI 的固定生产依赖，不按 profile 裁剪。前端仅通过官方包调用 dialog guest API；主窗口 capability 必须且只能用一个 `dialog:default` 覆盖 message、open、save 全部官方对话框类型，不得追加 partial allow、deprecated `ask`/`confirm` alias、deny 项、wildcard 或任何文件系统权限。dialog 返回的用户选择只表示路径值或取消结果；实际读取、写入与业务处理仍需独立批准的窄 adapter/core 能力。
 
-`package.json` 必须以 `engines.node: "^24.22.3 || >=26.0.0"` 和 `engines.pnpm: ">=12.23.0"` 表达当前最低工具范围，与 Harness Workspace、NSH、React Web、Plasmo 种子一致。范围内已安装的正式版本直接通过；Node.js 25.x 与低于 24.22.3 的版本不在范围内，缺失或不满足时，环境门禁选择官方索引中的最高 LTS 系列及其最新稳定补丁安装。`@types/node ^24.19.4` 是 Vite 8 类型声明与复制的 TypeScript 检查脚本直接消费的开发依赖，不能依赖 Vite/Vitest 的 optional peer 被 pnpm 间接提升。测试环境固定使用 `jsdom ^31.0.1`，其 Node.js engine `^22.22.2 || ^24.15.0 || >=26.0.0` 覆盖上述 `engines.node`；升级 jsdom 或 Vitest 时必须确认其 engine 仍完整覆盖该范围。不得把旧式精确 `packageManager` 字段当作兼容要求；若生成工具为 Corepack 溯源必须写入该字段，它只属于实际解析元数据，不能替代 `engines` 范围或下界验证。缺省或 `dependency-lock-policy = "ignored"` 时，正常安装可生成 Git 忽略的本地 `pnpm-lock.yaml`；显式 `tracked` 时，GUI 根的 `pnpm-lock.yaml` 必须受 Git 跟踪并以冻结安装复核。锁文件策略不改变清单下界。
+`package.json` 必须以 `engines.node: "^24.22.3 || >=26.0.0"` 和 `engines.pnpm: ">=12.23.0"` 表达当前最低工具范围，与 Harness Workspace、NSH、React Web、Plasmo 种子一致。范围内已安装的正式版本直接通过；Node.js 25.x 与低于 24.22.3 的版本不在范围内，缺失或不满足时，环境门禁选择官方索引中的最高 LTS 系列及其最新稳定补丁安装。`@types/node ^24.19.5` 是 Vite 8 类型声明与复制的 TypeScript 检查脚本直接消费的开发依赖，不能依赖 Vite/Vitest 的 optional peer 被 pnpm 间接提升。测试环境固定使用 `jsdom ^31.3.0`，其 Node.js engine `^22.22.2 || ^24.15.0 || >=26.0.0` 覆盖上述 `engines.node`；升级 jsdom 或 Vitest 时必须确认其 engine 仍完整覆盖该范围。不得把旧式精确 `packageManager` 字段当作兼容要求；若生成工具为 Corepack 溯源必须写入该字段，它只属于实际解析元数据，不能替代 `engines` 范围或下界验证。缺省或 `dependency-lock-policy = "ignored"` 时，正常安装可生成 Git 忽略的本地 `pnpm-lock.yaml`；显式 `tracked` 时，GUI 根的 `pnpm-lock.yaml` 必须受 Git 跟踪并以冻结安装复核。锁文件策略不改变清单下界。
 
 新增或提高直接下界时，在临时副本的 `pnpm-workspace.yaml` 中设置 `resolutionMode: lowest-direct`，于声明的最低 Node.js/pnpm 环境运行受影响的类型检查、非空单元测试与生产构建。最低版本解析只用于证明下界；正常安装可选择范围内较新的稳定版本。缺省锁策略下本地锁文件不进入 Git；已有下游显式选择 `tracked` 时跟踪 GUI 根锁文件。
 
-`typescript-eslint@8.74.0` 要求 TypeScript 低于 6.1.0。初始化构建前检查 `package.json` 的完整范围，`^6.0.3` 仍会允许 6.1 及以上版本。Vitest 5.1.2、jsdom 31.0.1 与 `@testing-library/jest-dom 8.0.0` 需保持兼容，后者要求 `vitest >=5 <6`。使用 24.x 的 `@types/node` 核对最低运行时的 API。
+`typescript-eslint@8.77.0` 要求 TypeScript 低于 6.1.0。初始化构建前检查 `package.json` 的完整范围，`^6.0.3` 仍会允许 6.1 及以上版本。Vitest 5.1.2、jsdom 31.3.0 与 `@testing-library/jest-dom 8.0.0` 需保持兼容，后者要求 `vitest >=5 <6`。使用 24.x 的 `@types/node` 核对最低运行时的 API。
 
-`i18next 27.2.11` 与 `react-i18next 18.0.3` 需成套升级，兼容 Node.js 22 及以上与 React 19。Jotai 3.1.0 使用公共 atom/store/Provider，避免引用 v3 已删除的 atomFamily、loadable、setSelf。版本与来源见[共用 React 候选](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/references/registry-candidates.json)和 [Tauri 前端候选](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/frontend-registry-candidates.json)。
+`i18next 27.2.16` 与 `react-i18next 18.0.4` 需成套升级，兼容 Node.js 22 及以上与 React 19。Jotai 3.1.1 使用公共 atom/store/Provider，避免引用 v3 已删除的 atomFamily、loadable、setSelf。版本与来源见[共用 React 候选](https://github.com/BFTools3666/bifang-skills-for-react/blob/main/.agents/skills/bifang-react-foundation/references/registry-candidates.json)和 [Tauri 前端候选](https://github.com/BFTools3666/bifang-skills-for-tauri/blob/main/.agents/skills/desktop-add-gui-adapter/references/frontend-registry-candidates.json)。
 
 ## 状态所有权
 
