@@ -347,7 +347,7 @@ function createFixture() {
     path.join(guiRoot, "package.json"),
     JSON.stringify({
       dependencies: { "@tauri-apps/plugin-dialog": "^2.9.0" },
-      devDependencies: { typescript: ">=6.0.3 <6.1.0", "typescript-eslint": "^8.74.0" },
+      devDependencies: { typescript: ">=6.0.3 <6.1.0", "typescript-eslint": "^8.77.0" },
     }),
   );
   fs.writeFileSync(

@@ -664,7 +664,7 @@ test("rejects WebView opener JS package, opener ACL, and disabled opener residua
           "@tauri-apps/plugin-dialog": "^2.9.0",
           "@tauri-apps/plugin-opener": "^2.7.3",
         },
-        devDependencies: { typescript: ">=6.0.3 <6.1.0", "typescript-eslint": "^8.74.0" },
+        devDependencies: { typescript: ">=6.0.3 <6.1.0", "typescript-eslint": "^8.77.0" },
       }),
     );
     fs.writeFileSync(
