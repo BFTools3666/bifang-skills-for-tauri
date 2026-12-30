@@ -44,10 +44,10 @@ async fn get_app_metadata() -> AppMetadata {
     AppMetadata {
         application_name: "Sample Application",
         version,
-        contact_channel: "QQ",
-        contact_value: "2222980",
+        contact_channel: "Support",
+        contact_value: "10000",
         product_definition_required: status.product_definition_required,
-        title: format!("Sample Application v{version} QQ:2222980"),
+        title: format!("Sample Application v{version} Support:10000"),
     }
 }
 
