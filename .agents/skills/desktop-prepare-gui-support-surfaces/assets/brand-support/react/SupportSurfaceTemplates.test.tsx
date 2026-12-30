@@ -133,11 +133,12 @@ describe("shared brand support templates", () => {
 
   /** 窗口标题始终使用当前应用名、版本和固定品牌联系字段。 */
   it("formats the fixed dynamic window title from authoritative inputs", () => {
+    const expectedTitle = `Example Utility v3.4.5 ${BRAND_SUPPORT_PROFILE.contacts.windowTitle.channel}:${BRAND_SUPPORT_PROFILE.contacts.windowTitle.value}`;
     expect(formatBrandWindowTitle("Example Utility", "3.4.5")).toBe(
-      "Example Utility v3.4.5 QQ:2222980",
+      expectedTitle,
     );
     expect(formatBrandWindowTitle("Example Utility", "vv3.4.5")).toBe(
-      "Example Utility v3.4.5 QQ:2222980",
+      expectedTitle,
     );
     expect(formatDisplayVersion("V3.4.5")).toBe("v3.4.5");
     expect(() => formatBrandWindowTitle(" ", "3.4.5")).toThrow(
@@ -523,8 +524,16 @@ describe("shared brand support templates", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("版本 v3.4.5")).toBeInTheDocument();
     expect(screen.queryByText(/vv3\.4\.5/)).not.toBeInTheDocument();
-    expect(screen.getByText(/守城工作室/)).toBeInTheDocument();
-    expect(screen.getByText(/2222980/)).toBeInTheDocument();
+    expect(
+      screen.getByText(BRAND_SUPPORT_PROFILE.brand.displayNameZhCN, {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(BRAND_SUPPORT_PROFILE.contacts.support.value, {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "免责声明" }),
     ).toBeInTheDocument();
@@ -782,10 +791,14 @@ describe("shared brand support templates", () => {
     expect(BRAND_SUPPORT_PROFILE.optionalAssets).toHaveLength(6);
     await renderTemplate(<SponsorPageTemplate />);
 
-    expect(screen.getByText("19")).toBeInTheDocument();
-    expect(screen.getByText("199")).toBeInTheDocument();
-    expect(screen.getByText("1999")).toBeInTheDocument();
-    expect(screen.getAllByText(/2222980/).length).toBeGreaterThan(0);
+    for (const tier of BRAND_SUPPORT_PROFILE.sponsor.tiers) {
+      expect(screen.getByText(String(tier.price))).toBeInTheDocument();
+    }
+    expect(
+      screen.getAllByText(BRAND_SUPPORT_PROFILE.contacts.support.value, {
+        exact: false,
+      }).length,
+    ).toBeGreaterThan(0);
     expect(
       screen.getByRole("img", { name: "微信支付赞助二维码" }),
     ).toBeInTheDocument();
@@ -818,14 +831,20 @@ describe("shared brand support templates", () => {
     ).toBe(true);
     expect(
       screen.getByRole("heading", {
-        name: "Freely Maintained by Shoucheng & Feiying Studio",
+        name: enUS.sponsor.title,
       }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("CNY")).toHaveLength(3);
+    expect(
+      screen.getAllByText(BRAND_SUPPORT_PROFILE.sponsor.tiers[0].currencyCode),
+    ).toHaveLength(BRAND_SUPPORT_PROFILE.sponsor.tiers.length);
     expect(
       screen.getByRole("img", { name: "WeChat Pay sponsorship QR code" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("QQ 2222980")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        `${BRAND_SUPPORT_PROFILE.contacts.support.channel} ${BRAND_SUPPORT_PROFILE.contacts.support.value}`,
+      ),
+    ).toBeInTheDocument();
   });
 
   /** 本地视频始终带 controls、字幕和文字稿，且不会自动播放。 */
